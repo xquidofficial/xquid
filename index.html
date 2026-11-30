@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XQUID - ন্যায্য দামে খাঁটি পণ্য, আপনার পরিবারের প্রতি আমাদের যত্ন</title>
+    <style>
+        :root {
+            --primary: #16a34a;
+            --primary-dark: #15803d;
+            --primary-light: #dcfce7;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 90px; }
+
+        /* Live Sync Pill */
+        #syncBadge {
+            position: fixed; bottom: 64px; right: 12px;
+            background: rgba(17, 24, 39, 0.85); color: #bbf7d0;
+            padding: 4px 10px; border-radius: 20px; font-size: 0.7rem;
+            font-weight: 600; z-index: 98; backdrop-filter: blur(4px);
+        }
+
+        /* Toast Notification */
+        #toastBox {
+            position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%);
+            background: #111827; color: #fff; padding: 10px 18px; border-radius: 30px;
+            font-size: 0.86rem; font-weight: 600; z-index: 999; display: none;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25); white-space: nowrap;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 11px 14px;
+            display: grid;
+            grid-template-columns: 52px 1fr auto;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+            gap: 8px;
+        }
+        .header-left { display: flex; align-items: center; justify-content: flex-start; }
+        .header-left img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: white; border: 2px solid var(--primary-light); }
+        .brand-center { text-align: center; padding: 0 4px; }
+        .brand-center h1 { font-size: 1.4rem; letter-spacing: 0.8px; line-height: 1.15; font-weight: 800; }
+        .brand-center p { font-size: 0.72rem; color: #dcfce7; margin-top: 2px; line-height: 1.3; font-weight: 500; }
+        .header-right { display: flex; justify-content: flex-end; gap: 6px; }
+
+        button {
+            cursor: pointer; border: none; border-radius: 7px; padding: 8px 12px;
+            font-weight: 600; transition: 0.18s; font-size: 0.85rem;
+        }
+        button:active { transform: scale(0.98); }
+        .btn-white { background: white; color: var(--primary-dark); white-space: nowrap; font-size: 0.8rem; }
+        .btn-white:hover { background: #f0fdf4; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-whatsapp { background: #25D366; color: white; }
+        .btn-whatsapp:hover { background: #1ebe5d; }
+        .btn-dark { background: #475569; color: white; }
+        .btn-dark:hover { background: #334155; }
+        .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: #334155; }
+
+        /* Alert & Delivery Strip */
+        #alertBanner {
+            display: none;
+            background: #fef3c7;
+            color: #92400e;
+            border-bottom: 1px solid #f59e0b;
+            padding: 8px 14px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .delivery-promo-strip {
+            background: #ecfdf5;
+            border-bottom: 1px solid #bbf7d0;
+            color: #166534;
+            padding: 7px 14px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Search & Categories */
+        .top-controls {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 10px 14px;
+        }
+        .search-box { max-width: 1100px; margin: 0 auto 9px auto; position: relative; }
+        .search-box input {
+            width: 100%; padding: 9px 14px; border: 1px solid #d1d5db;
+            border-radius: 22px; font-size: 0.9rem; outline: none; background: #f9fafb;
+        }
+        .search-box input:focus { border-color: var(--primary); background: #fff; }
+        .categories {
+            display: flex; gap: 7px; overflow-x: auto; max-width: 1100px; margin: 0 auto; padding-bottom: 3px;
+            scrollbar-width: none;
+        }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-btn {
+            background: #f1f5f9; color: var(--text); white-space: nowrap; border-radius: 20px; padding: 6px 15px; font-size: 0.83rem;
+        }
+        .cat-btn.active { background: var(--primary); color: white; }
+
+        /* Product Grid */
+        .container { max-width: 1100px; margin: 16px auto; padding: 0 12px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+        .card {
+            background: var(--card); border-radius: 12px; overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; flex-direction: column;
+            position: relative; border: 1px solid #e5e7eb;
+        }
+        .card.out-of-stock { opacity: 0.78; }
+        .discount-badge {
+            position: absolute; top: 10px; left: 10px; background: #dc2626; color: white;
+            padding: 3px 8px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .stock-badge {
+            position: absolute; top: 10px; right: 10px; background: #111827; color: #fca5a5;
+            padding: 3px 8px; border-radius: 5px; font-size: 0.72rem; font-weight: 700;
+        }
+        .card img { width: 100%; height: 155px; object-fit: cover; background: #e5e7eb; }
+        .card-body { padding: 13px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 6px; color: #111827; }
+        .rate-chart {
+            font-size: 0.75rem; background: #f0fdf4; border: 1px solid #bbf7d0;
+            color: #166534; padding: 6px 8px; border-radius: 6px; margin-bottom: 9px; line-height: 1.5;
+        }
+        .mrp-strike { text-decoration: line-through; color: #9ca3af; font-size: 0.85em; margin-right: 3px; }
+        .quick-weights { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+        .qw-btn {
+            background: #f3f4f6; border: 1px solid #d1d5db; color: #374151;
+            padding: 4px 8px; font-size: 0.74rem; border-radius: 5px;
+        }
+        .qw-btn:hover { background: #dcfce7; border-color: var(--primary); color: var(--primary-dark); }
+        .weight-selector { display: flex; gap: 6px; margin-bottom: 8px; }
+        .weight-selector input, .weight-selector select {
+            padding: 7px; border: 1px solid #d1d5db; border-radius: 6px; width: 50%; font-size: 0.88rem;
+        }
+        .calc-price { font-size: 0.95rem; color: var(--primary-dark); margin-bottom: 9px; font-weight: 700; }
+
+        /* Floating Cart Bar */
+        .cart-bar {
+            position: fixed; bottom: 0; left: 0; right: 0; background: var(--primary-dark);
+            color: white; padding: 12px 16px; display: flex; justify-content: space-between;
+            align-items: center; z-index: 99; box-shadow: 0 -3px 10px rgba(0,0,0,0.18);
+        }
+
+        /* Checkout Delivery & Bill */
+        .delivery-hint-box {
+            padding: 9px 12px; border-radius: 8px; margin-bottom: 10px;
+            font-size: 0.84rem; font-weight: 600; background: #fef9c3;
+            border: 1px solid #fde047; color: #854d0e;
+        }
+        .delivery-hint-box.free-unlocked {
+            background: #dcfce7; border-color: #86efac; color: #166534;
+        }
+        .delivery-option-card {
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid #d1d5db; border-radius: 8px; padding: 9px 12px;
+            margin-bottom: 7px; cursor: pointer; background: #fff; font-size: 0.88rem;
+        }
+        .delivery-option-card.selected { border-color: var(--primary); background: #f0fdf4; }
+        .bill-summary {
+            background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px;
+            padding: 12px; margin-top: 10px; font-size: 0.9rem;
+        }
+        .bill-line { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .bill-grand-total {
+            display: flex; justify-content: space-between; border-top: 1px solid #d1d5db;
+            padding-top: 8px; margin-top: 6px; font-size: 1.06rem; font-weight: 800; color: var(--primary-dark);
+        }
+
+        /* Modals */
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+            z-index: 200; overflow-y: auto; padding: 12px;
+        }
+        .modal-content {
+            background: white; max-width: 780px; margin: 12px auto; padding: 18px;
+            border-radius: 12px; position: relative;
+        }
+        .close-btn {
+            position: absolute; top: 12px; right: 12px; background: #e5e7eb;
+            color: black; border-radius: 50%; width: 32px; height: 32px; padding: 0;
+        }
+        .form-group { margin-bottom: 11px; }
+        .form-group label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 0.85rem; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 9px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem;
+        }
+
+        /* Admin Dashboard Stats */
+        .stats-bar {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0;
+        }
+        .stat-box {
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; text-align: center;
+        }
+        .stat-box small { color: var(--muted); font-size: 0.74rem; display: block; }
+        .stat-box strong { font-size: 1.1rem; color: #0f172a; }
+
+        /* Admin Tabs */
+        .admin-tabs {
+            display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px; flex-wrap: wrap;
+        }
+        .tab-btn { background: #e2e8f0; color: #1e293b; font-size: 0.8rem; padding: 7px 11px; }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 700px) {
+            .settings-grid { grid-template-columns: 1fr; }
+            .brand-center h1 { font-size: 1.18rem; }
+            .brand-center p { font-size: 0.67rem; }
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.82rem; }
+        th, td { border: 1px solid #e5e7eb; padding: 7px; text-align: left; vertical-align: top; }
+        th { background: #f9fafb; }
+        .badge { padding: 3px 8px; border-radius: 12px; font-size: 0.74rem; color: white; font-weight: 600; display: inline-block; }
+        .bg-pending { background: #f59e0b; }
+        .bg-accepted { background: #16a34a; }
+        .bg-rejected { background: #dc2626; }
+        .hidden-pill { background: #475569; color: #fff; font-size: 0.7rem; padding: 2px 7px; border-radius: 10px; display: inline-block; margin-top: 3px; }
+        .tag-pill {
+            display: inline-flex; align-items: center; gap: 6px; background: #e5e7eb;
+            padding: 4px 10px; border-radius: 15px; font-size: 0.8rem; margin: 3px;
+        }
+        .tag-pill.is-hidden { background: #f1f5f9; color: #64748b; border: 1px dashed #94a3b8; }
+        .tag-pill button { padding: 1px 6px; background: #dc2626; color: white; border-radius: 10px; font-size: 0.72rem; }
+        .tag-pill button.toggle-mini { background: #0284c7; }
+        .slab-builder {
+            background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px; border-radius: 8px; margin-top: 6px;
+        }
+        .slab-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+        .slab-row input, .slab-row select { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.82rem; }
+        .slab-chip {
+            display: inline-flex; align-items: center; gap: 5px; background: #ffffff;
+            border: 1px solid #16a34a; color: #166534; padding: 3px 8px; border-radius: 14px;
+            font-size: 0.78rem; font-weight: 600; margin: 2px;
+        }
+        .slab-chip button {
+            background: #dc2626; color: white; border-radius: 50%; width: 16px; height: 16px;
+            padding: 0; font-size: 0.7rem; line-height: 16px; text-align: center;
+        }
+
+        /* One-Click Feature Toggle Switches */
+        .feature-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 10px; margin-top: 12px;
+        }
+        .feature-card {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+            padding: 11px 13px; gap: 10px; transition: 0.2s;
+        }
+        .feature-card.active-feature { background: #f0fdf4; border-color: #86efac; }
+        .feature-info strong { display: block; font-size: 0.9rem; color: #111827; margin-bottom: 2px; }
+        .feature-info small { display: block; font-size: 0.75rem; color: #4b5563; line-height: 1.35; }
+        .switch { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; inset: 0;
+            background-color: #cbd5e1; transition: .25s; border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+            background-color: white; transition: .25s; border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* Storage Meter */
+        .storage-box {
+            background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px;
+            padding: 10px; margin-top: 12px; font-size: 0.8rem;
+        }
+        .storage-bar-bg {
+            width: 100%; height: 8px; background: #cbd5e1; border-radius: 6px; overflow: hidden; margin: 6px 0;
+        }
+        .storage-bar-fill { height: 100%; background: var(--primary); transition: 0.3s; }
+    </style>
+</head>
+<body>
+
+    <div id="syncBadge">⚡ লোকাল মোড</div>
+    <div id="toastBox"></div>
+
+    <!-- Alert Banner -->
+    <div id="alertBanner"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-left">
+            <img id="storeLogo" src="https://cdn-icons-png.flaticon.com/512/2329/2329865.png" alt="XQUID Logo">
+        </div>
+        <div class="brand-center">
+            <h1 id="storeName">XQUID</h1>
+            <p id="storeTagline">ন্যায্য দামে খাঁটি পণ্য, আপনার পরিবারের প্রতি আমাদের যত্ন</p>
+        </div>
+        <div class="header-right">
+            <button class="btn-white" onclick="openAdmin()">⚙️ অ্যাডমিন <span id="orderBadge" style="background:#dc2626;color:white;padding:1px 6px;border-radius:50%;font-size:11px;display:none;">0</span></button>
+        </div>
+    </header>
+
+    <!-- Delivery Offer Strip -->
+    <div class="delivery-promo-strip" id="deliveryPromoStrip"></div>
+
+    <!-- Search & Category Bar -->
+    <div class="top-controls" id="topControls">
+        <div class="search-box" id="searchBoxWrap">
+            <input type="text" id="searchInput" placeholder="সবজি বা মুদি পণ্য খুঁজুন (যেমন: আলু, পেঁয়াজ, টমেটো, ডাল)..." oninput="renderProducts()">
+        </div>
+        <div class="categories" id="categoryBar"></div>
+    </div>
+
+    <!-- Main Product Grid -->
+    <div class="container">
+        <div class="grid" id="productGrid"></div>
+    </div>
+
+    <!-- Floating Cart Bar -->
+    <div class="cart-bar">
+        <div>
+            <strong>আইটেম: <span id="cartCount">0</span></strong> |
+            <strong>মোট: ₹<span id="cartTotal">0</span></strong>
+        </div>
+        <button class="btn-white" onclick="openCartModal()">অর্ডার সম্পন্ন করুন ➔</button>
+    </div>
+
+    <!-- Checkout / Cart Modal -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('cartModal')">✕</button>
+            <h2>আপনার অর্ডারের তালিকা</h2>
+            <div id="cartItemsList" style="margin: 12px 0;"></div>
+
+            <!-- Promo Coupon Box -->
+            <div id="couponSection" style="display:flex; gap:6px; margin-bottom:12px;">
+                <input type="text" id="couponInput" placeholder="প্রোমো কোড লিখুন (যেমন: XQUID10)" style="flex:1; padding:8px; border:1px solid #d1d5db; border-radius:6px; text-transform:uppercase;">
+                <button type="button" class="btn-dark" onclick="applyCoupon()">প্রয়োগ করুন</button>
+            </div>
+
+            <!-- Delivery Section -->
+            <div id="checkoutDeliverySection">
+                <div id="deliveryHintBox" class="delivery-hint-box"></div>
+                <h3 style="margin-bottom: 8px; font-size:0.95rem;">ডেলিভারি ধরন নির্বাচন করুন</h3>
+                <div id="deliveryOptionsList"></div>
+            </div>
+
+            <div class="bill-summary">
+                <div class="bill-line">
+                    <span>পণ্যের মোট মূল্য:</span>
+                    <strong>₹<span id="summarySubtotal">0</span></strong>
+                </div>
+                <div class="bill-line" id="summaryDiscountLine" style="display:none; color:#16a34a;">
+                    <span>কুপন ছাড় (<span id="appliedCouponName"></span>):</span>
+                    <strong>- ₹<span id="summaryDiscountAmt">0</span></strong>
+                </div>
+                <div class="bill-line" id="summaryDeliveryLine">
+                    <span>ডেলিভারি চার্জ (<span id="summaryDeliveryLabel"></span>):</span>
+                    <strong id="summaryDeliveryFee">₹0</strong>
+                </div>
+                <div class="bill-grand-total">
+                    <span>সর্বমোট বিল:</span>
+                    <span>₹<span id="modalCartTotal">0</span></span>
+                </div>
+            </div>
+
+            <hr style="margin: 14px 0;">
+            <h3 style="font-size:0.95rem; margin-bottom:8px;">ডেলিভারি তথ্য (আমডাঙ্গা ব্লক, উত্তর ২৪ পরগনা)</h3>
+            <div class="form-group">
+                <label>আপনার নাম *</label>
+                <input type="text" id="custName" placeholder="সম্পূর্ণ নাম লিখুন">
+            </div>
+            <div class="form-group">
+                <label>মোবাইল নম্বর *</label>
+                <input type="tel" id="custPhone" maxlength="10" placeholder="১০ সংখ্যার মোবাইল নম্বর">
+            </div>
+            <div class="form-group" id="custAreaGroup">
+                <label>ডেলিভারি এলাকা নির্বাচন করুন *</label>
+                <select id="custArea"></select>
+            </div>
+            <div class="form-group" id="custAddressGroup">
+                <label>পাড়া বা ল্যান্ডমার্ক (বিস্তারিত ঠিকানা)</label>
+                <input type="text" id="custAddress" placeholder="যেমন: স্কুলের পাশে / মসজিদ পাড়া">
+            </div>
+            <button class="btn-whatsapp" style="width: 100%; padding: 12px; font-size: 1rem;" onclick="placeOrder()">WhatsApp-এ অর্ডার কনফার্ম করুন</button>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content" style="max-width: 980px;">
+            <button class="close-btn" onclick="closeModal('adminModal')">✕</button>
+            <h2>অ্যাডমিন কন্ট্রোল প্যানেল</h2>
+
+            <div class="stats-bar" id="adminStatsBar"></div>
+
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="switchTab('featuresTab', this)">🎛️ ফিচার কন্ট্রোল (ON/OFF)</button>
+                <button class="tab-btn" onclick="switchTab('ordersTab', this)">📦 অর্ডার তালিকা</button>
+                <button class="tab-btn" onclick="switchTab('productsTab', this)">🥦 পণ্য ও মূল্য</button>
+                <button class="tab-btn" onclick="switchTab('settingsTab', this)">⚙️ সেটিংস ও ব্যাকআপ</button>
+            </div>
+
+            <!-- Tab 0: One-Click Feature Visibility Control -->
+            <div id="featuresTab" class="tab-content active">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <div>
+                        <h3>এক ক্লিকে ওয়েবসাইটের যেকোনো ফিচার শো বা হাইড করুন</h3>
+                        <small style="color:#4b5563;">যেকোনো সুইচ অফ করলে সেই অপশনটি কাস্টমার পেজ থেকে সাথে সাথে হাইড হয়ে যাবে।</small>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn-primary" style="font-size:0.78rem; padding:6px 10px;" onclick="setAllFeatures(true)">সব চালু (All ON)</button>
+                        <button class="btn-dark" style="font-size:0.78rem; padding:6px 10px;" onclick="resetDefaultFeatures()">ডিফল্ট রিসেট</button>
+                    </div>
+                </div>
+                <div class="feature-grid" id="featureToggleGrid"></div>
+            </div>
+
+            <!-- Tab 1: Orders -->
+            <div id="ordersTab" class="tab-content">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                    <h3>গ্রাহকদের অর্ডার তালিকা</h3>
+                    <button class="btn-danger" style="font-size:0.76rem; padding:5px 10px;" onclick="clearCompletedOrders()">পুরনো/বাতিল অর্ডার মুছুন</button>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>অর্ডার ID ও সময়</th>
+                                <th>কাস্টমার ও এলাকা</th>
+                                <th>পণ্যের বিবরণ</th>
+                                <th>মোট বিল</th>
+                                <th>স্ট্যাটাস</th>
+                                <th>অ্যাকশন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminOrderList"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 2: Products -->
+            <div id="productsTab" class="tab-content">
+                <h3>নতুন পণ্য ও প্রাইস স্ল্যাব যোগ করুন</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #f9fafb; padding: 14px; border-radius: 8px; margin-bottom: 18px;">
+                    <div class="form-group">
+                        <label>পণ্যের নাম</label>
+                        <input type="text" id="prodName" placeholder="যেমন: জ্যোতি আলু / টমেটো">
+                    </div>
+                    <div class="form-group">
+                        <label>ক্যাটাগরি</label>
+                        <select id="prodCategory"></select>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>প্রাইস স্ল্যাব যোগ বা বাদ দিন (+ / ×)</label>
+                        <div class="slab-builder">
+                            <div class="slab-row">
+                                <input type="number" id="newSlabQty" placeholder="ওজন (100 বা 1)" min="1" max="10000" style="width:115px;">
+                                <select id="newSlabUnit" style="width:92px;">
+                                    <option value="g">গ্রাম (g)</option>
+                                    <option value="kg">কেজি (kg)</option>
+                                </select>
+                                <input type="number" id="newSlabOrig" placeholder="আসল দাম ₹" min="0" step="0.5" style="width:110px;">
+                                <input type="number" id="newSlabSale" placeholder="সেল দাম ₹ *" min="0" step="0.5" style="width:115px;">
+                                <button type="button" class="btn-primary" onclick="addDraftSlab()">+ স্ল্যাব যোগ</button>
+                            </div>
+                            <div id="draftSlabsContainer"></div>
+                        </div>
+                        <input type="text" id="prodTiers" placeholder="যেমন: 100g: 7/5, 250g: 13/10, 500g: 20/15, 1kg: 32/25" style="margin-top:8px;">
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>পণ্যের ছবি আপলোড করুন (স্বয়ংক্রিয়ভাবে অপ্টিমাইজ হবে)</label>
+                        <input type="file" id="prodImage" accept="image/*">
+                    </div>
+                    <button class="btn-primary" style="grid-column: span 2;" onclick="addProduct()">+ পণ্য তালিকাভুক্ত করুন</button>
+                </div>
+
+                <h3>বর্তমান পণ্যের তালিকা</h3>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ছবি</th>
+                                <th>নাম ও স্টক অবস্থা</th>
+                                <th>প্রাইস স্ল্যাব</th>
+                                <th>অ্যাকশন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminProductList"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 3: Settings -->
+            <div id="settingsTab" class="tab-content">
+                <div class="settings-grid">
+                    <div>
+                        <h4>প্রতিষ্ঠানের তথ্য, ডেলিভারি ও কুপন সেটিংস</h4>
+                        <div class="form-group">
+                            <label>প্রতিষ্ঠানের নাম</label>
+                            <input type="text" id="editStoreName">
+                        </div>
+                        <div class="form-group">
+                            <label>প্রতিষ্ঠানের ট্যাগলাইন</label>
+                            <input type="text" id="editStoreTagline">
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                            <div class="form-group">
+                                <label>ফ্রি ডেলিভারি ন্যূনতম অর্ডার (₹)</label>
+                                <input type="number" id="editFreeMinOrder" min="0" step="1">
+                            </div>
+                            <div class="form-group">
+                                <label>স্বল্প অর্ডারে ডেলিভারি চার্জ (₹)</label>
+                                <input type="number" id="editLowOrderFee" min="0" step="1">
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                            <div class="form-group">
+                                <label>প্রোমো কুপন কোড</label>
+                                <input type="text" id="editCouponCode" placeholder="যেমন: XQUID10" style="text-transform:uppercase;">
+                            </div>
+                            <div class="form-group">
+                                <label>কুপন ছাড় (₹ টাকা)</label>
+                                <input type="number" id="editCouponDiscount" min="0" step="1" placeholder="যেমন: 10">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>অ্যালার্ট / নোটিফিকেশন বার্তা</label>
+                            <input type="text" id="editAlertMsg">
+                        </div>
+                        <div class="form-group">
+                            <label>অর্ডার রিসিভ করার WhatsApp নম্বর (১০ সংখ্যা) *</label>
+                            <input type="tel" id="editWhatsappNumber" maxlength="12">
+                        </div>
+                        <div class="form-group">
+                            <label>নতুন লোগো আপলোড করুন (অটো-কম্প্রেস হবে)</label>
+                            <input type="file" id="editStoreLogo" accept="image/*">
+                        </div>
+                        <div class="form-group">
+                            <label>নতুন অ্যাডমিন পাসওয়ার্ড</label>
+                            <input type="text" id="editAdminPass">
+                        </div>
+                        <button class="btn-primary" style="width:100%;" onclick="saveSettings()">সব সেটিংস সেভ করুন</button>
+
+                        <!-- Storage Health & Backup -->
+                        <div class="storage-box">
+                            <div style="display:flex; justify-content:space-between;">
+                                <strong>স্টোরেজ ব্যবহার (LocalStorage)</strong>
+                                <span id="storagePercentText">0%</span>
+                            </div>
+                            <div class="storage-bar-bg">
+                                <div class="storage-bar-fill" id="storageBarFill" style="width: 10%;"></div>
+                            </div>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                                <button type="button" class="btn-outline" style="font-size:0.75rem; padding:5px 8px;" onclick="exportBackup()">⬇️ ব্যাকআপ ডাউনলোড</button>
+                                <button type="button" class="btn-outline" style="font-size:0.75rem; padding:5px 8px;" onclick="document.getElementById('importFile').click()">⬆️ ব্যাকআপ রিস্টোর</button>
+                                <button type="button" class="btn-danger" style="font-size:0.75rem; padding:5px 8px;" onclick="resetDefaultLogo()">লোগো রিসেট</button>
+                                <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4>ডেলিভারি অপশন (এক ক্লিকে শো/হাইড)</h4>
+                        <div style="display:flex; gap:5px; margin-bottom:8px; flex-wrap:wrap;">
+                            <input type="text" id="newDelivName" placeholder="অপশন নাম" style="padding:7px; border:1px solid #ccc; border-radius:5px; flex:1; min-width:130px;">
+                            <input type="number" id="newDelivExtraFee" placeholder="চার্জ ₹" min="0" step="1" style="padding:7px; border:1px solid #ccc; border-radius:5px; width:95px;">
+                            <button type="button" class="btn-primary" onclick="addDeliveryOption()">+ যোগ</button>
+                        </div>
+                        <div id="adminDeliveryOptsList" style="margin-bottom: 16px;"></div>
+
+                        <h4>ক্যাটাগরি ম্যানেজমেন্ট</h4>
+                        <div style="display:flex; gap:5px; margin-bottom:8px;">
+                            <input type="text" id="newCatInput" placeholder="নতুন ক্যাটাগরি" style="padding:7px; border:1px solid #ccc; border-radius:5px; flex:1;">
+                            <button type="button" class="btn-primary" onclick="addCategory()">যোগ করুন</button>
+                        </div>
+                        <div id="adminCatList" style="margin-bottom: 16px;"></div>
+
+                        <h4>ডেলিভারি এলাকা (আমডাঙ্গা ব্লক)</h4>
+                        <div style="display:flex; gap:5px; margin-bottom:8px;">
+                            <input type="text" id="newAreaInput" placeholder="নতুন এলাকার নাম" style="padding:7px; border:1px solid #ccc; border-radius:5px; flex:1;">
+                            <button type="button" class="btn-primary" onclick="addArea()">যোগ করুন</button>
+                        </div>
+                        <div id="adminAreaList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (Compat for easy single-file setup) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        /* =========================================================
+           FIREBASE CONFIG — এখানে আপনার সঠিক Firebase কনফিগারেশন বসানো হয়েছে
+           ========================================================= */
+        const firebaseConfig = {
+            apiKey: "AIzaSyArhVLWpojRqeTpbFLP8KXHcYGmZMmNNqg",
+            authDomain: "xquid-store.firebaseapp.com",
+            projectId: "xquid-store",
+            storageBucket: "xquid-store.firebasestorage.app",
+            messagingSenderId: "705097634083",
+            appId: "1:705097634083:web:907bc0001d3ef864eefc96",
+            measurementId: "G-JBWZJJ60YF"
+        };
+
+        let db = null;
+        let cloudDocRef = null;
+        let isRemoteUpdating = false;
+
+        function initFirebaseSync() {
+            const badge = document.getElementById('syncBadge');
+            if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+                badge.innerText = "⚡ লোকাল মোড (Firebase কি যুক্ত করা হয়নি)";
+                return;
+            }
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                db = firebase.firestore();
+                cloudDocRef = db.collection("xquid_stores").doc("main_store");
+                badge.innerText = "🟢 লাইভ ক্লাউড সিঙ্ক চালু";
+
+                cloudDocRef.onSnapshot((docSnap) => {
+                    if (docSnap.exists) {
+                        const cloudData = docSnap.data();
+                        if (cloudData && cloudData.storeName) {
+                            isRemoteUpdating = true;
+                            appData = {
+                                ...defaultState,
+                                ...cloudData,
+                                features: { ...defaultFeatures, ...(cloudData.features || {}) }
+                            };
+                            try {
+                                localStorage.setItem('xquid_store_data', JSON.stringify(appData));
+                            } catch (e) {}
+                            renderAll();
+                            if (document.getElementById('adminModal').style.display === 'block') {
+                                renderAdminPanel();
+                            }
+                            isRemoteUpdating = false;
+                        }
+                    } else {
+                        cloudDocRef.set(appData).catch(() => {});
+                    }
+                }, (err) => {
+                    badge.innerText = "🟡 ক্লাউড সংযোগ সমস্যা (লোকাল চালু)";
+                });
+            } catch (e) {
+                badge.innerText = "⚡ লোকাল মোড";
+            }
+        }
+
+        const DEFAULT_LOGO = "https://cdn-icons-png.flaticon.com/512/2329/2329865.png";
+
+        const featureDefinitions = [
+            {
+                key: "showDeliveryCharge",
+                title: "🚚 ডেলিভারি চার্জ ও ফ্রি ডেলিভারি সিস্টেম",
+                desc: "অফ করলে ডেলিভারি অফার স্ট্রিপ, ডেলিভারি অপশন ও ডেলিভারি চার্জ সম্পূর্ণ হাইড থাকবে (₹0)।"
+            },
+            {
+                key: "showCouponBox",
+                title: "🎟️ প্রোমো কুপন / ডিসকাউন্ট বক্স",
+                desc: "চেকআউট পেজে কাস্টমারদের কুপন কোড ব্যবহার করার বক্সটি শো বা হাইড করুন।"
+            },
+            {
+                key: "showAlertBanner",
+                title: "📢 অ্যালার্ট / নোটিফিকেশন ব্যানার",
+                desc: "ওয়েবসাইটের একদম ওপরে হলুদ নোটিশ ব্যানার শো বা হাইড করুন।"
+            },
+            {
+                key: "showTagline",
+                title: "✨ দোকানের ট্যাগলাইন",
+                desc: "হেডারে দোকানের নামের নিচে ট্যাগলাইন লেখাটি দেখান বা লুকান।"
+            },
+            {
+                key: "showSearchBar",
+                title: "🔍 পণ্য সার্চ বার",
+                desc: "হোমপেজে পণ্য খোঁজার সার্চ বক্সটি শো বা হাইড করুন।"
+            },
+            {
+                key: "showCategoryBar",
+                title: "🏷️ ক্যাটাগরি ফিল্টার বাটন",
+                desc: "সবজি, মুদি দ্রব্য, মসলাপাতি ইত্যাদি ক্যাটাগরি বাটন দেখান বা লুকান।"
+            },
+            {
+                key: "showDiscountBadge",
+                title: "🔥 ডিসকাউন্ট ব্যাজ ও আসল দাম (MRP)",
+                desc: "পণ্যের ছবির ওপর 'অফার / ডিসকাউন্ট' ব্যাজ ও পুরনো কাটাকাটি দাম দেখান বা লুকান।"
+            },
+            {
+                key: "showRateChart",
+                title: "📋 পণ্যের রেট চার্ট বক্স",
+                desc: "প্রতিটি কার্ডে সব ওজনের স্ল্যাব লিস্ট (100g, 250g...) দেখান বা লুকান।"
+            },
+            {
+                key: "showQuickWeights",
+                title: "⚡ কুইক ওজন বাটন (100g, 250g...)",
+                desc: "এক ক্লিকে ওজন সিলেক্ট করার ছোট বাটনগুলো শো বা হাইড করুন।"
+            },
+            {
+                key: "showCustomWeightInput",
+                title: "⚖️ কাস্টম গ্রাম/কেজি লেখার বক্স",
+                desc: "গ্রাহক নিজের মতো ওজন লিখতে পারবেন কি না তা অন বা অফ করুন।"
+            },
+            {
+                key: "showAreaSelect",
+                title: "📍 ডেলিভারি এলাকা নির্বাচন",
+                desc: "চেকআউট ফর্মে এলাকার ড্রপডাউন লিস্ট শো বা হাইড করুন।"
+            },
+            {
+                key: "showLandmarkInput",
+                title: "🏠 পাড়া বা ল্যান্ডমার্ক ঠিকানা বক্স",
+                desc: "চেকআউট ফর্মে বিস্তারিত ঠিকানা লেখার বক্সটি শো বা হাইড করুন।"
+            }
+        ];
+
+        const defaultFeatures = {
+            showDeliveryCharge: true,
+            showCouponBox: true,
+            showAlertBanner: true,
+            showTagline: true,
+            showSearchBar: true,
+            showCategoryBar: true,
+            showDiscountBadge: true,
+            showRateChart: true,
+            showQuickWeights: true,
+            showCustomWeightInput: true,
+            showAreaSelect: true,
+            showLandmarkInput: true
+        };
+
+        const defaultState = {
+            storeName: "XQUID",
+            storeTagline: "ন্যায্য দামে খাঁটি পণ্য, আপনার পরিবারের প্রতি আমাদের যত্ন",
+            storeLogo: DEFAULT_LOGO,
+            alertMsg: "আমডাঙ্গা ব্লকের নির্ধারিত এলাকায় ১ গ্রাম থেকে ১০ কেজি পর্যন্ত ফ্রেশ সবজি ও মুদি পণ্য ডেলিভারি চলছে!",
+            freeDeliveryMin: 100,
+            lowOrderDeliveryFee: 15,
+            couponCode: "XQUID10",
+            couponDiscount: 10,
+            features: { ...defaultFeatures },
+            deliveryOptions: [
+                { id: "standard", name: "স্ট্যান্ডার্ড ডেলিভারি (পছন্দের সময়)", extraFee: 0, useThreshold: true, hidden: false },
+                { id: "sameday", name: "সেম-ডে ডেলিভারি (আজকের মধ্যে)", extraFee: 15, useThreshold: false, hidden: false },
+                { id: "express", name: "তাড়াতাড়ি / এক্সপ্রেস ডেলিভারি", extraFee: 25, useThreshold: false, hidden: false }
+            ],
+            whatsappNumber: "9830000000",
+            adminPass: "1234",
+            categories: ["সবজি", "মুদি দ্রব্য", "মসলাপাতি", "ফলমূল"],
+            areas: ["দারিয়াপুর", "শিকিরা", "চন্ডিগড়", "পাঁচপোতা", "জামতলা", "নিমা", "জেতরাপোতা", "কন্দপুকুর"],
+            products: [
+                {
+                    id: 1,
+                    name: "জ্যোতি আলু (Jyoti Potato)",
+                    category: "সবজি",
+                    image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=400&q=80",
+                    tiers: "100g: 7/5, 250g: 13/10, 500g: 20/15, 1kg: 32/25",
+                    hidden: false,
+                    outOfStock: false
+                },
+                {
+                    id: 2,
+                    name: "তাজা টমেটো (Fresh Tomato)",
+                    category: "সবজি",
+                    image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=400&q=80",
+                    tiers: "100g: 8/6, 250g: 15/12, 500g: 25/20, 1kg: 45/38",
+                    hidden: false,
+                    outOfStock: false
+                },
+                {
+                    id: 3,
+                    name: "লাল পেঁয়াজ (Red Onion)",
+                    category: "সবজি",
+                    image: "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=400&q=80",
+                    tiers: "100g: 7/5, 250g: 14/11, 500g: 25/20, 1kg: 45/36",
+                    hidden: false,
+                    outOfStock: false
+                }
+            ],
+            orders: []
+        };
+
+        let appData;
+        try {
+            appData = JSON.parse(localStorage.getItem('xquid_store_data')) || defaultState;
+        } catch (e) {
+            appData = defaultState;
+        }
+
+        if (typeof appData.freeDeliveryMin !== 'number') appData.freeDeliveryMin = 100;
+        if (typeof appData.lowOrderDeliveryFee !== 'number') appData.lowOrderDeliveryFee = 15;
+        if (typeof appData.couponCode !== 'string') appData.couponCode = "XQUID10";
+        if (typeof appData.couponDiscount !== 'number') appData.couponDiscount = 10;
+        if (!Array.isArray(appData.deliveryOptions) || appData.deliveryOptions.length === 0) {
+            appData.deliveryOptions = defaultState.deliveryOptions;
+        }
+        appData.features = { ...defaultFeatures, ...(appData.features || {}) };
+
+        let cart = [];
+        let selectedCategory = "অল";
+        let selectedDeliveryId = appData.deliveryOptions[0].id;
+        let activeCouponApplied = false;
+        let draftSlabs = [
+            { label: "100g", origPrice: 7, discPrice: 5 },
+            { label: "250g", origPrice: 13, discPrice: 10 },
+            { label: "500g", origPrice: 20, discPrice: 15 },
+            { label: "1kg", origPrice: 32, discPrice: 25 }
+        ];
+
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            box.innerText = msg;
+            box.style.display = 'block';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => { box.style.display = 'none'; }, 2400);
+        }
+
+        function compressImage(file, maxWidth = 420, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = event => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = event.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function saveData(showAlertOnFail = true) {
+            renderAll();
+            let localOk = false;
+            try {
+                const serialized = JSON.stringify(appData);
+                localStorage.setItem('xquid_store_data', serialized);
+                updateStorageMeter();
+                localOk = true;
+            } catch (err) {
+                if (showAlertOnFail && !cloudDocRef) {
+                    alert("ব্রাউজারের স্টোরেজ (LocalStorage) ভরে গেছে! অনুগ্রহ করে সেটিংস থেকে পুরনো অর্ডার মুছুন বা লোগো রিসেট করুন।");
+                }
+            }
+
+            if (cloudDocRef && !isRemoteUpdating) {
+                cloudDocRef.set(appData).catch(() => {});
+            }
+            return localOk || !!cloudDocRef;
+        }
+
+        function updateStorageMeter() {
+            const fill = document.getElementById('storageBarFill');
+            const text = document.getElementById('storagePercentText');
+            if (!fill || !text) return;
+            try {
+                const raw = localStorage.getItem('xquid_store_data') || "";
+                const usedBytes = new Blob([raw]).size;
+                const maxBytes = 4.5 * 1024 * 1024;
+                const pct = Math.min(100, Math.round((usedBytes / maxBytes) * 100));
+                fill.style.width = pct + "%";
+                fill.style.background = pct > 80 ? "#dc2626" : pct > 55 ? "#f59e0b" : "#16a34a";
+                text.innerText = `${pct}% ব্যবহৃত (${Math.round(usedBytes / 1024)} KB)`;
+            } catch (e) {}
+        }
+
+        function toggleFeature(key) {
+            appData.features[key] = !appData.features[key];
+            saveData();
+            renderFeatureToggles();
+        }
+
+        function setAllFeatures(val) {
+            featureDefinitions.forEach(f => appData.features[f.key] = val);
+            saveData();
+            renderFeatureToggles();
+        }
+
+        function resetDefaultFeatures() {
+            appData.features = { ...defaultFeatures };
+            saveData();
+            renderFeatureToggles();
+        }
+
+        function renderFeatureToggles() {
+            const grid = document.getElementById('featureToggleGrid');
+            if (!grid) return;
+            grid.innerHTML = featureDefinitions.map(f => {
+                const isOn = !!appData.features[f.key];
+                return `
+                <div class="feature-card ${isOn ? 'active-feature' : ''}">
+                    <div class="feature-info">
+                        <strong>${f.title}</strong>
+                        <small>${f.desc}</small>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" ${isOn ? 'checked' : ''} onchange="toggleFeature('${f.key}')">
+                        <span class="slider"></span>
+                    </label>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleProductVisibility(idx) {
+            appData.products[idx].hidden = !appData.products[idx].hidden;
+            saveData();
+            renderAdminPanel();
+        }
+
+        function toggleProductStock(idx) {
+            appData.products[idx].outOfStock = !appData.products[idx].outOfStock;
+            saveData();
+            renderAdminPanel();
+        }
+
+        function toggleDeliveryOptVisibility(idx) {
+            const visibleCount = appData.deliveryOptions.filter(d => !d.hidden).length;
+            if (!appData.deliveryOptions[idx].hidden && visibleCount <= 1) {
+                alert("অন্তত একটি ডেলিভারি অপশন দৃশ্যমান থাকতে হবে! পুরো ডেলিভারি চার্জ বন্ধ করতে 'ফিচার কন্ট্রোল' ট্যাব থেকে ডেলিভারি সুইচ অফ করুন।");
+                return;
+            }
+            appData.deliveryOptions[idx].hidden = !appData.deliveryOptions[idx].hidden;
+            saveData();
+            renderAdminPanel();
+        }
+
+        function playAlertBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.22);
+            } catch (e) {}
+        }
+
+        function getCartSubtotal() {
+            return Math.round(cart.reduce((sum, item) => sum + item.price, 0) * 100) / 100;
+        }
+
+        function getVisibleDeliveryOptions() {
+            const vis = appData.deliveryOptions.filter(d => !d.hidden);
+            return vis.length > 0 ? vis : [appData.deliveryOptions[0]];
+        }
+
+        function getSelectedDeliveryOption() {
+            const vis = getVisibleDeliveryOptions();
+            return vis.find(d => d.id === selectedDeliveryId) || vis[0];
+        }
+
+        function computeDeliveryFee(subtotal, opt) {
+            if (!appData.features.showDeliveryCharge) return 0;
+            if (!opt) return 0;
+            if (opt.useThreshold) {
+                return subtotal >= appData.freeDeliveryMin ? 0 : appData.lowOrderDeliveryFee;
+            }
+            return opt.extraFee || 0;
+        }
+
+        function parseWeightToGrams(wStr) {
+            wStr = wStr.trim().toLowerCase();
+            if (wStr.endsWith('kg')) return parseFloat(wStr) * 1000;
+            if (wStr.endsWith('g')) return parseFloat(wStr);
+            return parseFloat(wStr);
+        }
+
+        function parseTiers(tierStr) {
+            const parts = tierStr.split(',');
+            const parsed = [];
+            parts.forEach(p => {
+                const [wPart, pricePart] = p.split(':');
+                if (!wPart || !pricePart) return;
+                const grams = parseWeightToGrams(wPart);
+                const label = wPart.trim();
+                let origPrice = 0, discPrice = 0;
+                if (pricePart.includes('/')) {
+                    const [o, d] = pricePart.split('/');
+                    origPrice = parseFloat(o.trim());
+                    discPrice = parseFloat(d.trim());
+                } else {
+                    origPrice = parseFloat(pricePart.trim());
+                    discPrice = origPrice;
+                }
+                if (!isNaN(grams) && !isNaN(discPrice)) {
+                    parsed.push({ grams, label, origPrice, discPrice });
+                }
+            });
+            return parsed.sort((a, b) => a.grams - b.grams);
+        }
+
+        function stringifyTiers(list) {
+            return list
+                .slice()
+                .sort((a, b) => parseWeightToGrams(a.label) - parseWeightToGrams(b.label))
+                .map(t => t.origPrice > t.discPrice ? `${t.label}: ${t.origPrice}/${t.discPrice}` : `${t.label}: ${t.discPrice}`)
+                .join(', ');
+        }
+
+        function renderDraftSlabs() {
+            const container = document.getElementById('draftSlabsContainer');
+            const inputEl = document.getElementById('prodTiers');
+            inputEl.value = stringifyTiers(draftSlabs);
+
+            if (draftSlabs.length === 0) {
+                container.innerHTML = `<small style="color:#dc2626;">কোনো স্ল্যাব নেই — নিচে স্ল্যাব যোগ করুন।</small>`;
+                return;
+            }
+            container.innerHTML = draftSlabs.map((s, i) => `
+                <span class="slab-chip">
+                    ${s.label}: ${s.origPrice > s.discPrice ? `<s>₹${s.origPrice}</s> ₹${s.discPrice}` : `₹${s.discPrice}`}
+                    <button type="button" onclick="removeDraftSlab(${i})">×</button>
+                </span>
+            `).join('');
+        }
+
+        function addDraftSlab() {
+            const qty = parseFloat(document.getElementById('newSlabQty').value);
+            const unit = document.getElementById('newSlabUnit').value;
+            const origVal = parseFloat(document.getElementById('newSlabOrig').value);
+            const saleVal = parseFloat(document.getElementById('newSlabSale').value);
+
+            if (isNaN(qty) || qty <= 0 || isNaN(saleVal) || saleVal < 0) {
+                alert("সঠিক ওজন এবং সেল/ডিসকাউন্ট মূল্য দিন!");
+                return;
+            }
+            const label = `${qty}${unit}`;
+            const discPrice = saleVal;
+            const origPrice = (!isNaN(origVal) && origVal > saleVal) ? origVal : saleVal;
+
+            const existingIdx = draftSlabs.findIndex(s => s.label.toLowerCase() === label.toLowerCase());
+            if (existingIdx >= 0) {
+                draftSlabs[existingIdx] = { label, origPrice, discPrice };
+            } else {
+                draftSlabs.push({ label, origPrice, discPrice });
+            }
+
+            document.getElementById('newSlabQty').value = '';
+            document.getElementById('newSlabOrig').value = '';
+            document.getElementById('newSlabSale').value = '';
+            renderDraftSlabs();
+        }
+
+        function removeDraftSlab(idx) {
+            draftSlabs.splice(idx, 1);
+            renderDraftSlabs();
+        }
+
+        function addSlabToExistingProduct(prodIdx) {
+            const qty = parseFloat(document.getElementById(`add_slab_qty_${prodIdx}`).value);
+            const unit = document.getElementById(`add_slab_unit_${prodIdx}`).value;
+            const origVal = parseFloat(document.getElementById(`add_slab_orig_${prodIdx}`).value);
+            const saleVal = parseFloat(document.getElementById(`add_slab_sale_${prodIdx}`).value);
+
+            if (isNaN(qty) || qty <= 0 || isNaN(saleVal) || saleVal < 0) {
+                alert("সঠিক ওজন ও দাম দিন!");
+                return;
+            }
+            const label = `${qty}${unit}`;
+            const discPrice = saleVal;
+            const origPrice = (!isNaN(origVal) && origVal > saleVal) ? origVal : saleVal;
+
+            let currentList = parseTiers(appData.products[prodIdx].tiers).map(t => ({
+                label: t.label, origPrice: t.origPrice, discPrice: t.discPrice
+            }));
+
+            const idx = currentList.findIndex(s => s.label.toLowerCase() === label.toLowerCase());
+            if (idx >= 0) {
+                currentList[idx] = { label, origPrice, discPrice };
+            } else {
+                currentList.push({ label, origPrice, discPrice });
+            }
+
+            appData.products[prodIdx].tiers = stringifyTiers(currentList);
+            saveData();
+            renderAdminPanel();
+        }
+
+        function removeSlabFromExistingProduct(prodIdx, slabIdx) {
+            let currentList = parseTiers(appData.products[prodIdx].tiers).map(t => ({
+                label: t.label, origPrice: t.origPrice, discPrice: t.discPrice
+            }));
+            currentList.splice(slabIdx, 1);
+            appData.products[prodIdx].tiers = stringifyTiers(currentList);
+            saveData();
+            renderAdminPanel();
+        }
+
+        function calculateSlabPrice(tierStr, inputVal, unit) {
+            const totalGrams = unit === 'kg' ? inputVal * 1000 : inputVal;
+            if (totalGrams < 1 || totalGrams > 10000 || isNaN(totalGrams)) return { orig: 0, disc: 0, valid: false };
+
+            const tiers = parseTiers(tierStr);
+            if (tiers.length === 0) return { orig: 0, disc: 0, valid: false };
+
+            const exact = tiers.find(t => t.grams === totalGrams);
+            if (exact) return { orig: exact.origPrice, disc: exact.discPrice, valid: true };
+
+            let chosenTier = tiers[0];
+            for (let i = 0; i < tiers.length; i++) {
+                if (totalGrams >= tiers[i].grams) {
+                    chosenTier = tiers[i];
+                }
+            }
+            const ratePerGramOrig = chosenTier.origPrice / chosenTier.grams;
+            const ratePerGramDisc = chosenTier.discPrice / chosenTier.grams;
+
+            return {
+                orig: Math.round(ratePerGramOrig * totalGrams * 100) / 100,
+                disc: Math.round(ratePerGramDisc * totalGrams * 100) / 100,
+                valid: true
+            };
+        }
+
+        function renderAll() {
+            const f = appData.features;
+
+            document.getElementById('storeName').innerText = appData.storeName;
+            const taglineEl = document.getElementById('storeTagline');
+            taglineEl.innerText = appData.storeTagline;
+            taglineEl.style.display = f.showTagline ? 'block' : 'none';
+
+            document.getElementById('storeLogo').src = appData.storeLogo || DEFAULT_LOGO;
+            document.title = `${appData.storeName} - ${appData.storeTagline}`;
+
+            const promoEl = document.getElementById('deliveryPromoStrip');
+            if (f.showDeliveryCharge) {
+                promoEl.style.display = 'block';
+                promoEl.innerHTML = `🚚 <b>₹${appData.freeDeliveryMin}</b> বা তার বেশি অর্ডারে ডেলিভারি <b>ফ্রি</b>! (₹${appData.freeDeliveryMin}-এর নিচে অর্ডারে চার্জ <b>₹${appData.lowOrderDeliveryFee}</b>)`;
+            } else {
+                promoEl.style.display = 'none';
+            }
+
+            const banner = document.getElementById('alertBanner');
+            if (f.showAlertBanner && appData.alertMsg && appData.alertMsg.trim() !== "") {
+                banner.style.display = 'block';
+                banner.innerText = "📢 " + appData.alertMsg;
+            } else {
+                banner.style.display = 'none';
+            }
+
+            const topControls = document.getElementById('topControls');
+            const searchWrap = document.getElementById('searchBoxWrap');
+            const catBar = document.getElementById('categoryBar');
+
+            searchWrap.style.display = f.showSearchBar ? 'block' : 'none';
+            catBar.style.display = f.showCategoryBar ? 'flex' : 'none';
+            topControls.style.display = (f.showSearchBar || f.showCategoryBar) ? 'block' : 'none';
+
+            if (!f.showSearchBar) document.getElementById('searchInput').value = '';
+            if (!f.showCategoryBar) selectedCategory = "অল";
+
+            const pendingCount = appData.orders.filter(o => o.status === 'Pending').length;
+            const badge = document.getElementById('orderBadge');
+            if (pendingCount > 0) {
+                badge.style.display = 'inline-block';
+                badge.innerText = pendingCount;
+            } else {
+                badge.style.display = 'none';
+            }
+
+            const allCats = ["অল", ...appData.categories];
+            catBar.innerHTML = allCats.map(c =>
+                `<button class="cat-btn ${selectedCategory === c ? 'active' : ''}" onclick="selectCategory('${c.replace(/'/g, "\\'")}')">${c}</button>`
+            ).join('');
+
+            const areaSelect = document.getElementById('custArea');
+            areaSelect.innerHTML = appData.areas.map(a => `<option value="${a}">${a}</option>`).join('');
+
+            renderProducts();
+            updateCartUI();
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            renderAll();
+        }
+
+        function renderProducts() {
+            const f = appData.features;
+            const search = f.showSearchBar ? document.getElementById('searchInput').value.toLowerCase() : '';
+            const grid = document.getElementById('productGrid');
+
+            const filtered = appData.products.filter(p => {
+                if (p.hidden) return false;
+                const matchCat = selectedCategory === "অল" || p.category === selectedCategory;
+                const matchSearch = p.name.toLowerCase().includes(search);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<p style="grid-column: 1/-1; text-align:center; padding:30px; color:#6b7280;">কোনো পণ্য পাওয়া যায়নি।</p>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const tiers = parseTiers(p.tiers);
+                const hasDiscount = f.showDiscountBadge && tiers.some(t => t.origPrice > t.discPrice);
+                const tierBadges = tiers.map(t => {
+                    if (f.showDiscountBadge && t.origPrice > t.discPrice) {
+                        return `<span><b>${t.label}:</b> <span class="mrp-strike">₹${t.origPrice}</span>₹${t.discPrice}</span>`;
+                    }
+                    return `<span><b>${t.label}:</b> ₹${t.discPrice}</span>`;
+                }).join(' | ');
+
+                const defaultQty = tiers.length > 0 ? (tiers[0].grams >= 1000 ? tiers[0].grams / 1000 : tiers[0].grams) : 250;
+                const defaultUnit = tiers.length > 0 && tiers[0].grams >= 1000 ? 'kg' : 'g';
+                const initCalc = calculateSlabPrice(p.tiers, defaultQty, defaultUnit);
+                const showStrike = f.showDiscountBadge && initCalc.orig > initCalc.disc;
+
+                return `
+                <div class="card ${p.outOfStock ? 'out-of-stock' : ''}">
+                    ${hasDiscount ? `<div class="discount-badge">অফার</div>` : ''}
+                    ${p.outOfStock ? `<div class="stock-badge">স্টক শেষ</div>` : ''}
+                    <img src="${p.image || DEFAULT_LOGO}" alt="${p.name}">
+                    <div class="card-body">
+                        <div>
+                            <div class="card-title">${p.name}</div>
+                            ${f.showRateChart ? `<div class="rate-chart">${tierBadges || 'প্রাইস স্ল্যাব নির্ধারিত নয়'}</div>` : ''}
+                            ${f.showQuickWeights ? `
+                            <div class="quick-weights">
+                                ${tiers.map(t => {
+                                    const qVal = t.grams >= 1000 ? t.grams / 1000 : t.grams;
+                                    const qUnit = t.grams >= 1000 ? 'kg' : 'g';
+                                    return `<button class="qw-btn" onclick="setQuickWeight(${p.id}, ${qVal}, '${qUnit}')">${t.label}</button>`;
+                                }).join('')}
+                            </div>` : ''}
+                            <div class="weight-selector" style="${f.showCustomWeightInput ? '' : 'display:none;'}">
+                                <input type="number" id="qty_${p.id}" value="${defaultQty}" min="1" max="10000" oninput="updateLivePrice(${p.id})">
+                                <select id="unit_${p.id}" onchange="updateLivePrice(${p.id})">
+                                    <option value="g" ${defaultUnit === 'g' ? 'selected' : ''}>গ্রাম (g)</option>
+                                    <option value="kg" ${defaultUnit === 'kg' ? 'selected' : ''}>কেজি (kg)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="calc-price" id="price_${p.id}">
+                                দাম (${defaultQty}${defaultUnit}): ${showStrike ? `<span class="mrp-strike">₹${initCalc.orig}</span>` : ''} ₹${initCalc.disc}
+                            </div>
+                            ${p.outOfStock
+                                ? `<button class="btn-dark" style="width:100%; opacity:0.65;" disabled>বর্তমানে স্টক নেই</button>`
+                                : `<button class="btn-primary" style="width:100%;" onclick="addToCart(${p.id})">+ কার্টে যোগ করুন</button>`
+                            }
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function setQuickWeight(id, val, unit) {
+            document.getElementById(`qty_${id}`).value = val;
+            document.getElementById(`unit_${id}`).value = unit;
+            updateLivePrice(id);
+        }
+
+        function updateLivePrice(id) {
+            const f = appData.features;
+            const prod = appData.products.find(p => p.id === id);
+            const val = parseFloat(document.getElementById(`qty_${id}`).value);
+            const unit = document.getElementById(`unit_${id}`).value;
+            const calc = calculateSlabPrice(prod.tiers, val, unit);
+            const priceEl = document.getElementById(`price_${id}`);
+
+            if (!calc.valid) {
+                priceEl.innerHTML = `<span style="color:#dc2626; font-size:0.8rem;">১ গ্রাম থেকে ১০ কেজির মধ্যে লিখুন</span>`;
+            } else {
+                const showStrike = f.showDiscountBadge && calc.orig > calc.disc;
+                priceEl.innerHTML = `দাম (${val}${unit}): ${showStrike ? `<span class="mrp-strike">₹${calc.orig}</span>` : ''} ₹${calc.disc}`;
+            }
+        }
+
+        function addToCart(id) {
+            const prod = appData.products.find(p => p.id === id);
+            const val = parseFloat(document.getElementById(`qty_${id}`).value);
+            const unit = document.getElementById(`unit_${id}`).value;
+            const calc = calculateSlabPrice(prod.tiers, val, unit);
+
+            if (!calc.valid) {
+                alert("অনুগ্রহ করে ১ গ্রাম থেকে ১০ কেজির মধ্যে সঠিক পরিমাণ লিখুন!");
+                return;
+            }
+
+            cart.push({
+                cartId: Date.now() + Math.random(),
+                name: prod.name,
+                weightText: `${val}${unit}`,
+                price: calc.disc
+            });
+            updateCartUI();
+            showToast(`✅ ${prod.name} (${val}${unit}) কার্টে যোগ হয়েছে`);
+        }
+
+        function removeFromCart(cartId) {
+            cart = cart.filter(item => item.cartId !== cartId);
+            updateCartUI();
+            if (cart.length === 0) {
+                closeModal('cartModal');
+            } else {
+                renderCartModalItems();
+            }
+        }
+
+        function updateCartUI() {
+            const subtotal = getCartSubtotal();
+            document.getElementById('cartCount').innerText = cart.length;
+            document.getElementById('cartTotal').innerText = subtotal;
+        }
+
+        function openCartModal() {
+            if (cart.length === 0) {
+                alert("আপনার কার্ট খালি! প্রথমে পণ্য যোগ করুন।");
+                return;
+            }
+            try {
+                const savedCust = JSON.parse(localStorage.getItem('xquid_cust_info'));
+                if (savedCust) {
+                    if (savedCust.name) document.getElementById('custName').value = savedCust.name;
+                    if (savedCust.phone) document.getElementById('custPhone').value = savedCust.phone;
+                    if (savedCust.area && appData.areas.includes(savedCust.area)) {
+                        document.getElementById('custArea').value = savedCust.area;
+                    }
+                    if (savedCust.address) document.getElementById('custAddress').value = savedCust.address;
+                }
+            } catch (e) {}
+
+            const visOpts = getVisibleDeliveryOptions();
+            if (!visOpts.some(d => d.id === selectedDeliveryId)) {
+                selectedDeliveryId = visOpts[0].id;
+            }
+            renderCartModalItems();
+            document.getElementById('cartModal').style.display = 'block';
+        }
+
+        function applyCoupon() {
+            const code = document.getElementById('couponInput').value.trim().toUpperCase();
+            if (!code) return;
+            if (appData.couponCode && code === appData.couponCode.toUpperCase() && appData.couponDiscount > 0) {
+                activeCouponApplied = true;
+                showToast(`🎉 কুপন "${code}" সফল! ₹${appData.couponDiscount} ছাড় যুক্ত হয়েছে`);
+                renderCartModalItems();
+            } else {
+                activeCouponApplied = false;
+                alert("দুঃখিত, এই প্রোমো কোডটি সঠিক নয়!");
+                renderCartModalItems();
+            }
+        }
+
+        function selectDeliveryOption(id) {
+            selectedDeliveryId = id;
+            renderCartModalItems();
+        }
+
+        function renderCartModalItems() {
+            const f = appData.features;
+            const list = document.getElementById('cartItemsList');
+            const subtotal = getCartSubtotal();
+
+            list.innerHTML = cart.map(item => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #eee;">
+                    <span><b>${item.name}</b> (${item.weightText})</span>
+                    <div>
+                        <strong style="margin-right:10px;">₹${item.price}</strong>
+                        <button class="btn-danger" style="padding:3px 7px; font-size:0.75rem;" onclick="removeFromCart(${item.cartId})">✕</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('couponSection').style.display = f.showCouponBox ? 'flex' : 'none';
+
+            const delivSection = document.getElementById('checkoutDeliverySection');
+            const delivSummaryLine = document.getElementById('summaryDeliveryLine');
+
+            if (f.showDeliveryCharge) {
+                delivSection.style.display = 'block';
+                delivSummaryLine.style.display = 'flex';
+
+                const hintBox = document.getElementById('deliveryHintBox');
+                if (subtotal >= appData.freeDeliveryMin) {
+                    hintBox.className = "delivery-hint-box free-unlocked";
+                    hintBox.innerHTML = `🎉 অভিনন্দন! আপনার পণ্যমূল্য <b>₹${appData.freeDeliveryMin}</b> বা তার বেশি হওয়ায় স্ট্যান্ডার্ড ডেলিভারি <b>ফ্রি (₹০)</b>!`;
+                } else {
+                    const needMore = Math.round((appData.freeDeliveryMin - subtotal) * 100) / 100;
+                    hintBox.className = "delivery-hint-box";
+                    hintBox.innerHTML = `💡 আরও <b>₹${needMore}</b> টাকার পণ্য যোগ করলে স্ট্যান্ডার্ড ডেলিভারি <b>ফ্রি</b> হয়ে যাবে!`;
+                }
+
+                const visOpts = getVisibleDeliveryOptions();
+                const optsContainer = document.getElementById('deliveryOptionsList');
+                optsContainer.innerHTML = visOpts.map(opt => {
+                    const fee = computeDeliveryFee(subtotal, opt);
+                    const isSelected = opt.id === selectedDeliveryId;
+                    const feeLabel = fee === 0 ? `<span style="color:#16a34a; font-weight:800;">ফ্রি (₹0)</span>` : `<b>₹${fee}</b>`;
+                    return `
+                    <label class="delivery-option-card ${isSelected ? 'selected' : ''}" onclick="selectDeliveryOption('${opt.id}')">
+                        <span style="display:flex; align-items:center; gap:8px;">
+                            <input type="radio" name="delivOpt" ${isSelected ? 'checked' : ''} onchange="selectDeliveryOption('${opt.id}')">
+                            <span>${opt.name}</span>
+                        </span>
+                        <span>${feeLabel}</span>
+                    </label>`;
+                }).join('');
+            } else {
+                delivSection.style.display = 'none';
+                delivSummaryLine.style.display = 'none';
+            }
+
+            document.getElementById('custAreaGroup').style.display = f.showAreaSelect ? 'block' : 'none';
+            document.getElementById('custAddressGroup').style.display = f.showLandmarkInput ? 'block' : 'none';
+
+            const couponAmt = (f.showCouponBox && activeCouponApplied) ? Math.min(subtotal, appData.couponDiscount) : 0;
+            const discLine = document.getElementById('summaryDiscountLine');
+            if (couponAmt > 0) {
+                discLine.style.display = 'flex';
+                document.getElementById('appliedCouponName').innerText = appData.couponCode;
+                document.getElementById('summaryDiscountAmt').innerText = couponAmt;
+            } else {
+                discLine.style.display = 'none';
+            }
+
+            const activeOpt = getSelectedDeliveryOption();
+            const activeFee = computeDeliveryFee(subtotal, activeOpt);
+            const grandTotal = Math.max(0, Math.round((subtotal - couponAmt + activeFee) * 100) / 100);
+
+            document.getElementById('summarySubtotal').innerText = subtotal;
+            document.getElementById('summaryDeliveryLabel').innerText = activeOpt ? activeOpt.name : 'ডেলিভারি';
+            document.getElementById('summaryDeliveryFee').innerText = activeFee === 0 ? "ফ্রি (₹0)" : `₹${activeFee}`;
+            document.getElementById('modalCartTotal').innerText = grandTotal;
+        }
+
+        function placeOrder() {
+            const f = appData.features;
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.replace(/\D/g, '');
+            const area = f.showAreaSelect ? document.getElementById('custArea').value : '';
+            const address = f.showLandmarkInput ? document.getElementById('custAddress').value.trim() : '';
+
+            if (!name || phone.length < 10) {
+                alert("অনুগ্রহ করে আপনার নাম এবং সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন!");
+                return;
+            }
+
+            try {
+                localStorage.setItem('xquid_cust_info', JSON.stringify({ name, phone, area, address }));
+            } catch (e) {}
+
+            const subtotal = getCartSubtotal();
+            const couponAmt = (f.showCouponBox && activeCouponApplied) ? Math.min(subtotal, appData.couponDiscount) : 0;
+            const activeOpt = getSelectedDeliveryOption();
+            const deliveryFee = computeDeliveryFee(subtotal, activeOpt);
+            const total = Math.max(0, Math.round((subtotal - couponAmt + deliveryFee) * 100) / 100);
+            const itemsSummary = cart.map(i => `${i.name} (${i.weightText}) - ₹${i.price}`).join(', ');
+            const orderId = "XQ-" + Math.floor(1000 + Math.random() * 9000);
+            const time = new Date().toLocaleString('bn-IN');
+
+            const areaText = [area, address].filter(Boolean).join(', ') || 'উল্লেখ নেই';
+            const delivText = f.showDeliveryCharge ? ` | ডেলিভারি: ${activeOpt.name} (₹${deliveryFee})` : '';
+            const couponText = couponAmt > 0 ? ` | কুপন (${appData.couponCode}): -₹${couponAmt}` : '';
+
+            appData.orders.unshift({
+                id: orderId,
+                time: time,
+                customer: `${name} (${phone})`,
+                phone: phone,
+                custName: name,
+                area: areaText,
+                items: `${itemsSummary}${couponText}${delivText}`,
+                total: total,
+                status: 'Pending'
+            });
+            saveData(false);
+            playAlertBeep();
+
+            let waNum = appData.whatsappNumber.replace(/\D/g, '');
+            if (waNum.length === 10) waNum = '91' + waNum;
+
+            const couponWaLine = couponAmt > 0 ? `কুপন ছাড় (${appData.couponCode}): -₹${couponAmt}\n` : '';
+            const delivWaLine = f.showDeliveryCharge
+                ? `পণ্যমূল্য: ₹${subtotal}\n${couponWaLine}ডেলিভারি (${activeOpt.name}): ${deliveryFee === 0 ? 'ফ্রি (₹0)' : '₹' + deliveryFee}\n`
+                : `পণ্যমূল্য: ₹${subtotal}\n${couponWaLine}`;
+
+            const msg = `*নতুন অর্ডার - ${appData.storeName}*\n` +
+                        `অর্ডার ID: ${orderId}\n` +
+                        `নাম: ${name}\n` +
+                        `মোবাইল: ${phone}\n` +
+                        `এলাকা: ${areaText}\n` +
+                        `------------------\n` +
+                        `পণ্যসমূহ:\n${cart.map(i => `• ${i.name} (${i.weightText}) = ₹${i.price}`).join('\n')}\n` +
+                        `------------------\n` +
+                        delivWaLine +
+                        `*সর্বমোট বিল: ₹${total}*`;
+
+            cart = [];
+            activeCouponApplied = false;
+            document.getElementById('couponInput').value = '';
+            updateCartUI();
+            closeModal('cartModal');
+            window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function openAdmin() {
+            const pass = prompt("অ্যাডমিন পাসওয়ার্ড দিন (ডিফল্ট: 1234):");
+            if (pass === appData.adminPass) {
+                playAlertBeep();
+                renderAdminPanel();
+                document.getElementById('adminModal').style.display = 'block';
+            } else if (pass !== null) {
+                alert("ভুল পাসওয়ার্ড!");
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function switchTab(tabId, btnEl) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (btnEl) {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btnEl.classList.add('active');
+            }
+        }
+
+        function sendCustomerConfirmWA(idx) {
+            const o = appData.orders[idx];
+            if (!o || !o.phone) return;
+            let pNum = o.phone.replace(/\D/g, '');
+            if (pNum.length === 10) pNum = '91' + pNum;
+            const reply = `নমস্কার ${o.custName || 'গ্রাহক'},\n*${appData.storeName}*-এ আপনার অর্ডার (*${o.id}*, বিল: ₹${o.total}) গৃহীত হয়েছে এবং শীঘ্রই ডেলিভারির জন্য প্রস্তুত করা হচ্ছে। ধন্যবাদ!`;
+            window.open(`https://wa.me/${pNum}?text=${encodeURIComponent(reply)}`, '_blank');
+        }
+
+        function clearCompletedOrders() {
+            if (!confirm("Accepted ও Rejected অর্ডারগুলো মুছে ফেলতে চান?")) return;
+            appData.orders = appData.orders.filter(o => o.status === 'Pending');
+            saveData();
+            renderAdminPanel();
+        }
+
+        function renderAdminPanel() {
+            renderFeatureToggles();
+            updateStorageMeter();
+
+            const totalOrders = appData.orders.length;
+            const pendingOrders = appData.orders.filter(o => o.status === 'Pending').length;
+            const totalSales = appData.orders
+                .filter(o => o.status !== 'Rejected')
+                .reduce((s, o) => s + (o.total || 0), 0);
+
+            document.getElementById('adminStatsBar').innerHTML = `
+                <div class="stat-box"><small>মোট অর্ডার</small><strong>${totalOrders}</strong></div>
+                <div class="stat-box"><small>পেন্ডিং অর্ডার</small><strong style="color:#d97706;">${pendingOrders}</strong></div>
+                <div class="stat-box"><small>মোট বিক্রি</small><strong style="color:#16a34a;">₹${Math.round(totalSales)}</strong></div>
+            `;
+
+            const orderList = document.getElementById('adminOrderList');
+            orderList.innerHTML = appData.orders.length === 0
+                ? `<tr><td colspan="6" style="text-align:center;">কোনো অর্ডার নেই</td></tr>`
+                : appData.orders.map((o, idx) => `
+                    <tr>
+                        <td><b>${o.id}</b><br><small>${o.time}</small></td>
+                        <td>${o.customer}<br><small>${o.area}</small></td>
+                        <td>${o.items}</td>
+                        <td><b>₹${o.total}</b></td>
+                        <td><span class="badge ${o.status === 'Pending' ? 'bg-pending' : o.status === 'Accepted' ? 'bg-accepted' : 'bg-rejected'}">${o.status}</span></td>
+                        <td>
+                            <button class="btn-primary" style="padding:4px 7px; font-size:0.74rem; margin-bottom:3px; width:100%;" onclick="updateOrderStatus(${idx}, 'Accepted')">গ্রহণ</button>
+                            <button class="btn-whatsapp" style="padding:4px 7px; font-size:0.74rem; margin-bottom:3px; width:100%;" onclick="sendCustomerConfirmWA(${idx})">WA মেসেজ</button>
+                            <button class="btn-danger" style="padding:4px 7px; font-size:0.74rem; width:100%;" onclick="updateOrderStatus(${idx}, 'Rejected')">বাতিল</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            document.getElementById('prodCategory').innerHTML = appData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            renderDraftSlabs();
+
+            document.getElementById('adminProductList').innerHTML = appData.products.map((p, idx) => {
+                const parsed = parseTiers(p.tiers);
+                const chipsHtml = parsed.map((t, sIdx) => `
+                    <span class="slab-chip">
+                        ${t.label}: ${t.origPrice > t.discPrice ? `<s>₹${t.origPrice}</s> ₹${t.discPrice}` : `₹${t.discPrice}`}
+                        <button type="button" onclick="removeSlabFromExistingProduct(${idx}, ${sIdx})">×</button>
+                    </span>
+                `).join('');
+
+                return `
+                <tr style="${p.hidden ? 'opacity:0.65; background:#f8fafc;' : ''}">
+                    <td><img src="${p.image || DEFAULT_LOGO}" style="width:45px; height:45px; object-fit:cover; border-radius:5px;"></td>
+                    <td>
+                        <b>${p.name}</b><br>
+                        <small>${p.category}</small><br>
+                        ${p.hidden ? `<span class="hidden-pill">🙈 হাইড</span>` : `<span style="color:#16a34a; font-size:0.72rem; font-weight:700;">👁️ দৃশ্যমান</span>`}
+                        ${p.outOfStock ? `<span class="hidden-pill" style="background:#dc2626;">স্টক শেষ</span>` : ''}
+                    </td>
+                    <td>
+                        <div style="margin-bottom:6px;">${chipsHtml}</div>
+                        <div class="slab-row" style="margin-bottom:6px;">
+                            <input type="number" id="add_slab_qty_${idx}" placeholder="ওজন" min="1" max="10000" style="width:62px;">
+                            <select id="add_slab_unit_${idx}" style="width:58px;">
+                                <option value="g">g</option>
+                                <option value="kg">kg</option>
+                            </select>
+                            <input type="number" id="add_slab_orig_${idx}" placeholder="আসল ₹" min="0" step="0.5" style="width:65px;">
+                            <input type="number" id="add_slab_sale_${idx}" placeholder="সেল ₹" min="0" step="0.5" style="width:65px;">
+                            <button type="button" class="btn-primary" style="padding:4px 8px; font-size:0.74rem;" onclick="addSlabToExistingProduct(${idx})">+ স্ল্যাব</button>
+                        </div>
+                        <input type="text" value="${p.tiers}" id="edit_tier_${idx}" style="width:100%; padding:5px; border:1px solid #ccc; border-radius:4px;">
+                    </td>
+                    <td>
+                        <button class="btn-dark" style="padding:4px 7px; font-size:0.73rem; margin-bottom:3px; width:100%;" onclick="toggleProductVisibility(${idx})">${p.hidden ? '👁️ শো' : '🙈 হাইড'}</button>
+                        <button class="btn-outline" style="padding:4px 7px; font-size:0.73rem; margin-bottom:3px; width:100%;" onclick="toggleProductStock(${idx})">${p.outOfStock ? '✅ স্টক আছে' : '⛔ স্টক শেষ'}</button>
+                        <button class="btn-primary" style="padding:4px 7px; font-size:0.73rem; margin-bottom:3px; width:100%;" onclick="updateProductTier(${idx})">সেভ</button>
+                        <button class="btn-danger" style="padding:4px 7px; font-size:0.73rem; width:100%;" onclick="deleteProduct(${idx})">ডিলিট</button>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            document.getElementById('editStoreName').value = appData.storeName;
+            document.getElementById('editStoreTagline').value = appData.storeTagline;
+            document.getElementById('editFreeMinOrder').value = appData.freeDeliveryMin;
+            document.getElementById('editLowOrderFee').value = appData.lowOrderDeliveryFee;
+            document.getElementById('editCouponCode').value = appData.couponCode || "";
+            document.getElementById('editCouponDiscount').value = appData.couponDiscount || 0;
+            document.getElementById('editAlertMsg').value = appData.alertMsg || "";
+            document.getElementById('editWhatsappNumber').value = appData.whatsappNumber;
+            document.getElementById('editAdminPass').value = appData.adminPass;
+
+            document.getElementById('adminDeliveryOptsList').innerHTML = appData.deliveryOptions.map((d, idx) => {
+                const info = d.useThreshold
+                    ? `₹${appData.freeDeliveryMin}+ ফ্রি, নিচে ₹${appData.lowOrderDeliveryFee}`
+                    : (d.extraFee === 0 ? 'ফ্রি' : `+₹${d.extraFee}`);
+                return `
+                <span class="tag-pill ${d.hidden ? 'is-hidden' : ''}">
+                    ${d.hidden ? '🙈' : '👁️'} ${d.name} (${info})
+                    <button type="button" class="toggle-mini" onclick="toggleDeliveryOptVisibility(${idx})">${d.hidden ? 'শো' : 'হাইড'}</button>
+                    ${appData.deliveryOptions.length > 1 ? `<button type="button" onclick="deleteDeliveryOption(${idx})">×</button>` : ''}
+                </span>`;
+            }).join('');
+
+            document.getElementById('adminCatList').innerHTML = appData.categories.map((c, idx) =>
+                `<span class="tag-pill">${c} <button onclick="deleteCategory(${idx})">×</button></span>`
+            ).join('');
+
+            document.getElementById('adminAreaList').innerHTML = appData.areas.map((a, idx) =>
+                `<span class="tag-pill">${a} <button onclick="deleteArea(${idx})">×</button></span>`
+            ).join('');
+        }
+
+        function addDeliveryOption() {
+            const name = document.getElementById('newDelivName').value.trim();
+            const feeVal = parseFloat(document.getElementById('newDelivExtraFee').value);
+            if (!name) {
+                alert("ডেলিভারি অপশনের নাম লিখুন!");
+                return;
+            }
+            const extraFee = isNaN(feeVal) || feeVal < 0 ? 0 : feeVal;
+            appData.deliveryOptions.push({
+                id: "deliv_" + Date.now(),
+                name,
+                extraFee,
+                useThreshold: false,
+                hidden: false
+            });
+            document.getElementById('newDelivName').value = '';
+            document.getElementById('newDelivExtraFee').value = '';
+            saveData();
+            renderAdminPanel();
+        }
+
+        function deleteDeliveryOption(idx) {
+            if (appData.deliveryOptions.length <= 1) return;
+            appData.deliveryOptions.splice(idx, 1);
+            saveData();
+            renderAdminPanel();
+        }
+
+        function updateOrderStatus(idx, status) {
+            appData.orders[idx].status = status;
+            saveData();
+            renderAdminPanel();
+        }
+
+        function addProduct() {
+            const name = document.getElementById('prodName').value.trim();
+            const category = document.getElementById('prodCategory').value;
+            const tiers = document.getElementById('prodTiers').value.trim();
+            const fileInput = document.getElementById('prodImage');
+
+            if (!name || !tiers) {
+                alert("পণ্যের নাম এবং অন্তত একটি প্রাইস স্ল্যাব অবশ্যই দিন!");
+                return;
+            }
+
+            const saveNewProd = (imgUrl) => {
+                appData.products.push({
+                    id: Date.now(),
+                    name,
+                    category,
+                    image: imgUrl,
+                    tiers,
+                    hidden: false,
+                    outOfStock: false
+                });
+                if (saveData()) {
+                    document.getElementById('prodName').value = '';
+                    fileInput.value = '';
+                    draftSlabs = [
+                        { label: "100g", origPrice: 7, discPrice: 5 },
+                        { label: "250g", origPrice: 13, discPrice: 10 },
+                        { label: "500g", origPrice: 20, discPrice: 15 },
+                        { label: "1kg", origPrice: 32, discPrice: 25 }
+                    ];
+                    renderAdminPanel();
+                    showToast("✅ পণ্য সফলভাবে যোগ হয়েছে!");
+                }
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                compressImage(fileInput.files[0], 420, 0.72)
+                    .then(compressedUrl => saveNewProd(compressedUrl))
+                    .catch(() => saveNewProd(DEFAULT_LOGO));
+            } else {
+                saveNewProd(DEFAULT_LOGO);
+            }
+        }
+
+        function updateProductTier(idx) {
+            const newTier = document.getElementById(`edit_tier_${idx}`).value.trim();
+            appData.products[idx].tiers = newTier;
+            if (saveData()) {
+                renderAdminPanel();
+                showToast("✅ মূল্য আপডেট হয়েছে!");
+            }
+        }
+
+        function deleteProduct(idx) {
+            if (confirm("আপনি কি নিশ্চিত এই পণ্যটি অপসারণ করতে চান?")) {
+                appData.products.splice(idx, 1);
+                saveData();
+                renderAdminPanel();
+            }
+        }
+
+        function addCategory() {
+            const val = document.getElementById('newCatInput').value.trim();
+            if (val && !appData.categories.includes(val)) {
+                appData.categories.push(val);
+                document.getElementById('newCatInput').value = '';
+                saveData();
+                renderAdminPanel();
+            }
+        }
+
+        function deleteCategory(idx) {
+            appData.categories.splice(idx, 1);
+            saveData();
+            renderAdminPanel();
+        }
+
+        function addArea() {
+            const val = document.getElementById('newAreaInput').value.trim();
+            if (val && !appData.areas.includes(val)) {
+                appData.areas.push(val);
+                document.getElementById('newAreaInput').value = '';
+                saveData();
+                renderAdminPanel();
+            }
+        }
+
+        function deleteArea(idx) {
+            appData.areas.splice(idx, 1);
+            saveData();
+            renderAdminPanel();
+        }
+
+        function resetDefaultLogo() {
+            appData.storeLogo = DEFAULT_LOGO;
+            document.getElementById('editStoreLogo').value = '';
+            if (saveData()) {
+                renderAdminPanel();
+                showToast("✅ লোগো রিসেট হয়েছে");
+            }
+        }
+
+        function saveSettings() {
+            appData.storeName = document.getElementById('editStoreName').value.trim() || "XQUID";
+            appData.storeTagline = document.getElementById('editStoreTagline').value.trim();
+            const minOrderVal = parseFloat(document.getElementById('editFreeMinOrder').value);
+            const lowFeeVal = parseFloat(document.getElementById('editLowOrderFee').value);
+            const couponDiscVal = parseFloat(document.getElementById('editCouponDiscount').value);
+
+            appData.freeDeliveryMin = isNaN(minOrderVal) || minOrderVal < 0 ? 100 : minOrderVal;
+            appData.lowOrderDeliveryFee = isNaN(lowFeeVal) || lowFeeVal < 0 ? 15 : lowFeeVal;
+            appData.couponCode = document.getElementById('editCouponCode').value.trim().toUpperCase();
+            appData.couponDiscount = isNaN(couponDiscVal) || couponDiscVal < 0 ? 0 : couponDiscVal;
+            appData.alertMsg = document.getElementById('editAlertMsg').value.trim();
+            appData.whatsappNumber = document.getElementById('editWhatsappNumber').value.trim();
+            appData.adminPass = document.getElementById('editAdminPass').value.trim() || "1234";
+
+            const logoInput = document.getElementById('editStoreLogo');
+            if (logoInput.files && logoInput.files[0]) {
+                compressImage(logoInput.files[0], 180, 0.75)
+                    .then(compressedLogo => {
+                        appData.storeLogo = compressedLogo;
+                        logoInput.value = '';
+                        if (saveData()) {
+                            renderAdminPanel();
+                            alert("লোগোসহ সব সেটিংস সফলভাবে সেভ হয়েছে!");
+                        }
+                    })
+                    .catch(() => alert("লোগো প্রসেস করতে সমস্যা হয়েছে!"));
+            } else {
+                if (saveData()) {
+                    renderAdminPanel();
+                    alert("সব সেটিংস সফলভাবে সেভ হয়েছে!");
+                }
+            }
+        }
+
+        function exportBackup() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", `XQUID_backup_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && imported.products && imported.storeName) {
+                        appData = { ...defaultState, ...imported };
+                        appData.features = { ...defaultFeatures, ...(imported.features || {}) };
+                        if (saveData()) {
+                            renderAdminPanel();
+                            alert("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
+                        }
+                    } else {
+                        alert("সঠিক ব্যাকআপ ফাইল নয়!");
+                    }
+                } catch (err) {
+                    alert("ফাইলটি পড়া সম্ভব হয়নি!");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        renderAll();
+        initFirebaseSync();
+    </script>
+</body>
+</html>
