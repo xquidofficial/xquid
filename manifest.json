@@ -1,0 +1,25 @@
+{
+  "name": "XQUID Store",
+  "short_name": "XQUID",
+  "description": "ন্যায্য দামে খাঁটি পণ্য, আপনার পরিবারের প্রতি আমাদের যত্ন — XQUID অনলাইন স্টোর",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "https://xquidofficial.github.io/xquid/xquid-admin-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://xquidofficial.github.io/xquid/xquid-admin-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
