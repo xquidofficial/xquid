@@ -28,22 +28,14 @@
     }
     .admin-pro-banner {
       background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #0f766e 100%);
-      color: #ffffff;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 3px solid #f59e0b;
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      color: #ffffff; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 3px solid #f59e0b; position: sticky; top: 0; z-index: 100;
     }
     .admin-pro-banner h3 {
-      font-size: 17px;
-      font-weight: 800;
+      font-size: 17px; font-weight: 800;
       background: linear-gradient(90deg, #fde047, #67e8f9, #ffffff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .admin-wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
 
@@ -68,9 +60,9 @@
       display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
       border: 1.5px solid #cbd5e1; background: #fff;
     }
+    .hub-c-hero { background: linear-gradient(135deg, #fefce8, #fde68a); border-color: #f59e0b; }
     .hub-c-orders { background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #60a5fa; }
     .hub-c-skudesk { background: linear-gradient(135deg, #fefce8, #fef08a); border-color: #eab308; }
-    .hub-c-homedesk { background: linear-gradient(135deg, #fdf2f8, #fce7f3); border-color: #f472b6; }
     .hub-c-add { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #34d399; }
     .hub-c-list { background: linear-gradient(135deg, #f5f3ff, #ede9fe); border-color: #a78bfa; }
     .hub-c-customers { background: linear-gradient(135deg, #f0fdfa, #ccfbf1); border-color: #14b8a6; }
@@ -101,11 +93,34 @@
     .admin-page.active { display: block; }
 
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 640px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } }
     .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
     .form-group label { font-size: 13px; font-weight: 700; }
     .form-group input, .form-group select, .form-group textarea {
       padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 14px; background: #fff;
+    }
+
+    /* HERO STUDIO LIVE PREVIEW & TEMPLATE CARDS */
+    .hero-template-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px;
+    }
+    .hero-tpl-btn {
+      border: 2px solid #cbd5e1; border-radius: 11px; padding: 9px; text-align: left;
+      cursor: pointer; font-family: inherit; background: #fff; transition: 0.18s;
+    }
+    .hero-tpl-btn.active { border-color: #f97316; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25); }
+    .hero-tpl-swatch { height: 26px; border-radius: 6px; margin-bottom: 5px; }
+    .hero-live-preview-box {
+      border-radius: 16px; padding: 18px; margin-bottom: 14px;
+      border: 2px dashed rgba(255,255,255,0.45);
+      background-size: cover; background-position: center;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    }
+    .hero-prod-pick-list {
+      max-height: 180px; overflow-y: auto; border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px; background: #f8fafc;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px;
     }
 
     .sku-secret-badge {
@@ -119,7 +134,6 @@
     .order-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #fff; }
     .chip-btn { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    /* FASHION VARIANT & PER-COLOR PHOTO UPLOADER */
     .xq-variant-admin { margin-top: 12px; padding: 12px; border: 1.5px solid #e9c5d7; border-radius: 13px; background: linear-gradient(135deg, #fff8fb, #fff); }
     .xq-variant-table { display: grid; gap: 7px; margin-top: 9px; }
     .xq-variant-row {
@@ -128,16 +142,13 @@
       border: 1px solid #f1d8e4; border-radius: 9px;
     }
     .xq-variant-row input { width: 100%; padding: 6px; border: 1px solid #dbe1e8; border-radius: 6px; font: inherit; font-size: 12px; }
-    .xq-color-photo-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 8px;
-    }
+    .xq-color-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 8px; }
     .xq-color-photo-card {
       border: 1.5px dashed #d89ab8; border-radius: 10px; padding: 8px; background: #fff;
       display: flex; flex-direction: column; gap: 6px;
     }
     .xq-color-photo-card img { width: 100%; height: 95px; object-fit: cover; border-radius: 7px; border: 1px solid #f1d8e4; }
 
-    /* LOGIN GATE */
     .login-gate {
       max-width: 420px; margin: 60px auto; background: #fff; padding: 22px;
       border-radius: 16px; border: 2px solid #818cf8; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
@@ -147,9 +158,7 @@
 <body>
   <div class="admin-pro-banner">
     <h3 id="adminModalHeaderTitle">⚙️ XQUID অ্যাডমিন কন্ট্রোল প্যানেল</h3>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <a href="index.html" class="btn btn-outline btn-sm">🏠 ওয়েবসাইট দেখুন</a>
-    </div>
+    <a href="index.html" class="btn btn-outline btn-sm">🏠 ওয়েবসাইট দেখুন</a>
   </div>
 
   <!-- PASSWORD GATE -->
@@ -168,6 +177,12 @@
     <!-- HUB -->
     <div id="adminHomeHub" class="admin-page active">
       <div class="admin-hub-grid">
+        <button type="button" class="admin-hub-card hub-c-hero" onclick="openAdminPage('pageHeroStudio', '🎨 হিরো ব্যানার এডিটর ও টেমপ্লেট স্টুডিও')">
+          <span class="admin-hub-icon">🎨</span>
+          <span class="admin-hub-title">হিরো ব্যানার এডিটর স্টুডিও</span>
+          <span class="admin-hub-sub">টেমপ্লেট, কালার, টেক্সট, ব্যাকগ্রাউন্ড ছবি ও প্রোডাক্ট শোকেস</span>
+        </button>
+
         <button type="button" class="admin-hub-card hub-c-add" onclick="resetProdForm(); openAdminPage('pageAddProduct', '➕ নতুন পণ্য যোগ / সংশোধন')">
           <span class="admin-hub-icon">➕</span>
           <span class="admin-hub-title">নতুন পণ্য অ্যাড করুন</span>
@@ -190,12 +205,6 @@
           <span class="admin-hub-icon">🏷️</span>
           <span class="admin-hub-title">SKU কোডিং ও ফাইন্ডিং ডেস্ক</span>
           <span class="admin-hub-sub">ক্যাটাগরি অটো-সিরিজ ও কোড সার্চ</span>
-        </button>
-
-        <button type="button" class="admin-hub-card hub-c-homedesk" onclick="openAdminPage('pageHomeCustomizer', '🎨 হোমস্ক্রিন কাস্টমাইজেশন')">
-          <span class="admin-hub-icon">🎨</span>
-          <span class="admin-hub-title">হোমস্ক্রিন কাস্টমাইজেশন</span>
-          <span class="admin-hub-sub">স্পেশাল হাইলাইট ব্যানার ও ফ্লোটিং পিল</span>
         </button>
 
         <button type="button" class="admin-hub-card hub-c-customers" onclick="openAdminPage('pageCustomers', '👥 কাস্টমার ম্যানেজমেন্ট')">
@@ -254,6 +263,165 @@
       </div>
     </div>
 
+    <!-- =========================================================
+         FULL HERO BANNER & TEMPLATE STUDIO PAGE
+         ========================================================= -->
+    <div id="pageHeroStudio" class="admin-page">
+      <div class="admin-page-topbar">
+        <span style="font-weight:800;">🎨 হিরো ব্যানার এডিটর ও টেমপ্লেট স্টুডিও</span>
+        <button type="button" class="admin-back-btn" onclick="backToAdminHub()">← মেনুতে ফিরুন</button>
+      </div>
+
+      <!-- LIVE PREVIEW BOX -->
+      <div style="font-size:12.5px; font-weight:800; color:var(--muted); margin-bottom:4px;">👁️ লাইভ হিরো ব্যানার প্রিভিউ:</div>
+      <div id="heroStudioLivePreview" class="hero-live-preview-box">
+        <span id="prevKicker" style="font-size:10px; font-weight:900; letter-spacing:1px; background:rgba(255,255,255,0.18); padding:3px 9px; border-radius:99px;"></span>
+        <h2 id="prevHeadline" style="font-size:21px; font-weight:900; margin:8px 0 4px;"></h2>
+        <p id="prevSubtext" style="font-size:12.5px; opacity:0.92; margin-bottom:10px;"></p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span id="prevBtn1" style="padding:5px 12px; border-radius:8px; font-size:12px; font-weight:800;"></span>
+          <span id="prevBtn2" style="padding:5px 12px; border-radius:8px; font-size:12px; font-weight:800; border:1px solid rgba(255,255,255,0.6);"></span>
+        </div>
+      </div>
+
+      <div style="background:#fff; padding:14px; border-radius:14px; border:1.5px solid #f59e0b;">
+        <div class="switch-row" style="background:#fffbeb; border-color:#fde68a;">
+          <label for="hbEnabled" style="font-weight:800;">হোমপেজে হিরো ব্যানার চালু রাখুন</label>
+          <input type="checkbox" id="hbEnabled" onchange="updateHeroLivePreview()" style="width:20px; height:20px;">
+        </div>
+
+        <!-- 1. READYMADE TEMPLATES -->
+        <div style="margin:10px 0;">
+          <label style="font-size:13.5px; font-weight:800; display:block; margin-bottom:6px;">১. রেডিমেড ডিজাইন টেমপ্লেট বেছে নিন (এক ক্লিকে কালার ও লেআউট সেট হবে):</label>
+          <div class="hero-template-grid" id="heroTemplateCards">
+            <button type="button" class="hero-tpl-btn" data-tpl="emerald" onclick="applyHeroTemplate('emerald')">
+              <div class="hero-tpl-swatch" style="background:linear-gradient(120deg,#071f1a,#0c513d);"></div>
+              <strong style="font-size:12.5px;">🌿 Emerald Fresh</strong>
+              <div style="font-size:11px; color:var(--muted);">সবজি ও গ্রোসারি থিম</div>
+            </button>
+            <button type="button" class="hero-tpl-btn" data-tpl="fashion" onclick="applyHeroTemplate('fashion')">
+              <div class="hero-tpl-swatch" style="background:linear-gradient(120deg,#32172d,#9b426c);"></div>
+              <strong style="font-size:12.5px;">👗 Royal Fashion</strong>
+              <div style="font-size:11px; color:var(--muted);">শাড়ি ও লাইফস্টাইল থিম</div>
+            </button>
+            <button type="button" class="hero-tpl-btn" data-tpl="festive" onclick="applyHeroTemplate('festive')">
+              <div class="hero-tpl-swatch" style="background:linear-gradient(120deg,#9a3412,#e11d48);"></div>
+              <strong style="font-size:12.5px;">🔥 Festive Offer</strong>
+              <div style="font-size:11px; color:var(--muted);">পুজো ও স্পেশাল অফার</div>
+            </button>
+            <button type="button" class="hero-tpl-btn" data-tpl="gold" onclick="applyHeroTemplate('gold')">
+              <div class="hero-tpl-swatch" style="background:linear-gradient(120deg,#0f172a,#b45309);"></div>
+              <strong style="font-size:12.5px;">👑 Midnight Gold</strong>
+              <div style="font-size:11px; color:var(--muted);">প্রিমিয়াম ডার্ক গোল্ড</div>
+            </button>
+            <button type="button" class="hero-tpl-btn" data-tpl="poster" onclick="applyHeroTemplate('poster')">
+              <div class="hero-tpl-swatch" style="background:linear-gradient(120deg,#1e1b4b,#0284c7);"></div>
+              <strong style="font-size:12.5px;">🖼️ Full Poster Mode</strong>
+              <div style="font-size:11px; color:var(--muted);">সেন্টার্ড ফুল-ব্যানার ডিজাইন</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. COLORS & CUSTOM BACKGROUND IMAGE -->
+        <div style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid var(--border); margin-bottom:10px;">
+          <label style="font-size:13.5px; font-weight:800; display:block; margin-bottom:6px;">২. কালার ও ব্যাকগ্রাউন্ড কাস্টমাইজেশন:</label>
+          <div class="form-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="form-group">
+              <label style="font-size:11.5px;">গ্রেডিয়েন্ট কালার ১</label>
+              <input type="color" id="hbBgColor1" oninput="updateHeroLivePreview()" style="height:36px; padding:2px;">
+            </div>
+            <div class="form-group">
+              <label style="font-size:11.5px;">গ্রেডিয়েন্ট কালার ২</label>
+              <input type="color" id="hbBgColor2" oninput="updateHeroLivePreview()" style="height:36px; padding:2px;">
+            </div>
+            <div class="form-group">
+              <label style="font-size:11.5px;">টেক্সট কালার</label>
+              <input type="color" id="hbTextColor" oninput="updateHeroLivePreview()" style="height:36px; padding:2px;">
+            </div>
+            <div class="form-group">
+              <label style="font-size:11.5px;">হাইলাইট ও বাটন কালার</label>
+              <input type="color" id="hbAccentColor" oninput="updateHeroLivePreview()" style="height:36px; padding:2px;">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label style="font-size:12px;">🖼️ ব্যানারের ব্যাকগ্রাউন্ডে কাস্টম ছবি/পোস্টার দিন (ঐচ্ছিক):</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="file" id="hbBgImageFile" accept="image/*" onchange="uploadHeroBgImage(this)">
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearHeroBgImage()">ছবি সরিয়ে কালার রাখুন</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. TEXTS & BUTTONS -->
+        <div style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid var(--border); margin-bottom:10px;">
+          <label style="font-size:13.5px; font-weight:800; display:block; margin-bottom:6px;">৩. ব্যানারের সব টেক্সট ও বাটন এডিট:</label>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>উপরের ছোট ব্যাজ (Kicker)</label>
+              <input type="text" id="hbKicker" oninput="updateHeroLivePreview()">
+            </div>
+            <div class="form-group">
+              <label>মূল শিরোনাম — প্রথম অংশ</label>
+              <input type="text" id="hbHeadline1" oninput="updateHeroLivePreview()">
+            </div>
+            <div class="form-group">
+              <label>হাইলাইট শব্দ (রঙিন অংশ)</label>
+              <input type="text" id="hbAccentWord" oninput="updateHeroLivePreview()">
+            </div>
+            <div class="form-group">
+              <label>মূল শিরোনাম — দ্বিতীয় লাইন</label>
+              <input type="text" id="hbHeadline2" oninput="updateHeroLivePreview()">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>ব্যানারের বিবরণ (Subtitle)</label>
+            <input type="text" id="hbSubtext" oninput="updateHeroLivePreview()">
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>প্রথম বাটনের লেখা</label>
+              <input type="text" id="hbBtn1Text" oninput="updateHeroLivePreview()">
+            </div>
+            <div class="form-group">
+              <label>প্রথম বাটনে চাপলে কোন বিভাগ/ক্যাটাগরি খুলবে?</label>
+              <select id="hbBtn1Target"></select>
+            </div>
+            <div class="form-group">
+              <label>দ্বিতীয় বাটনের লেখা (খালি রাখলে লুকানো থাকবে)</label>
+              <input type="text" id="hbBtn2Text" oninput="updateHeroLivePreview()">
+            </div>
+            <div class="form-group">
+              <label>দ্বিতীয় বাটনে চাপলে কোন বিভাগ/ক্যাটাগরি খুলবে?</label>
+              <select id="hbBtn2Target"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>নিচের ট্রাস্ট ব্যাজসমূহ ('|' দিয়ে আলাদা করুন)</label>
+            <input type="text" id="hbTrustText" placeholder="✓ সহজ অর্ডার | ✓ বাছাই করা পণ্য | ✓ স্থানীয় ডেলিভারি">
+          </div>
+        </div>
+
+        <!-- 4. HERO SHOWCASE PRODUCTS -->
+        <div style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
+          <label style="font-size:13.5px; font-weight:800; display:block; margin-bottom:6px;">৪. হিরো ব্যানারের প্রোডাক্ট শোকেস কন্ট্রোল:</label>
+          <div class="form-group">
+            <select id="hbShowcaseMode" onchange="toggleHeroCustomProductPicker(); updateHeroLivePreview();">
+              <option value="auto">স্বয়ংক্রিয়ভাবে স্টোরের সেরা ৩টি পণ্য দেখাবে</option>
+              <option value="custom">আমার নিজের পছন্দমতো নির্দিষ্ট পণ্যগুলো দেখাবে (নিচ থেকে টিক দিন)</option>
+              <option value="hidden">ব্যানারে কোনো প্রোডাক্ট কার্ড দেখাবে না (শুধু ব্যানার)</option>
+            </select>
+          </div>
+          <div id="heroCustomProductPickerWrap" style="display:none;">
+            <div style="font-size:12px; color:var(--muted); margin-bottom:5px;">সর্বোচ্চ ৩টি পণ্য নির্বাচন করুন:</div>
+            <div id="heroProdPickList" class="hero-prod-pick-list"></div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-success" style="width:100%; padding:11px; font-size:15px;" onclick="saveHeroBannerSettings()">✅ হিরো ব্যানার ডিজাইন ও সেটিংস সেভ করুন</button>
+      </div>
+    </div>
+
     <!-- PAGE: ADD / EDIT PRODUCT -->
     <div id="pageAddProduct" class="admin-page">
       <div class="admin-page-topbar">
@@ -302,7 +470,6 @@
           <div class="form-group"><label>মূল একক (Unit)</label><select id="pBaseUnit"></select></div>
         </div>
 
-        <!-- MAIN GALLERY PHOTOS -->
         <div class="form-group">
           <label>📷 মূল গ্যালারির ফটো (এক বা একাধিক স্লাইড ফটো সিলেক্ট করুন):</label>
           <input type="file" id="pImageFiles" multiple accept="image/*" onchange="forceSelectAndUploadFiles(this)" style="padding:8px; border:2px solid #0d9488; border-radius:9px;">
@@ -310,11 +477,9 @@
             <input type="text" id="pManualImgUrl" placeholder="অথবা ছবির লিংক দিন">
             <button type="button" class="btn btn-outline btn-sm" onclick="addManualImageUrl()">+ লিংক অ্যাড</button>
           </div>
-          <div id="photoUploadStatus" style="font-size:12px; font-weight:700; margin-top:4px;"></div>
           <div id="uploadedPhotoPreviews" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;"></div>
         </div>
 
-        <!-- FASHION VARIANT & PER-COLOR PHOTO SECTION -->
         <div id="fashionDrawerPanel" style="display:none; background:#fff8fb; border:1.5px solid #e9c5d7; border-radius:12px; padding:12px; margin:10px 0;">
           <h4 style="color:#8b315d; margin-bottom:8px;">👗 ফ্যাশন কালার, আলাদা ফটো ও সাইজ-ভিত্তিক রেট</h4>
           <div class="form-grid">
@@ -328,13 +493,11 @@
             </div>
           </div>
 
-          <!-- PER-COLOR INDIVIDUAL PHOTO UPLOADER CARDS -->
           <div style="margin:8px 0;">
-            <label style="font-size:13px; font-weight:800; color:#783653;">🎨 প্রতি রঙের জন্য আলাদা ফটো আপলোড করুন (ক্রেতা রঙ সিলেক্ট করলেই এই ফটো দেখাবে):</label>
+            <label style="font-size:13px; font-weight:800; color:#783653;">🎨 প্রতি রঙের জন্য আলাদা ফটো আপলোড করুন:</label>
             <div id="perColorPhotoUploadGrid" class="xq-color-photo-grid"></div>
           </div>
 
-          <!-- SIZE x COLOR VARIANT PRICING & STOCK TABLE -->
           <div class="xq-variant-admin">
             <h4 style="font-size:13.5px; color:#8b315d;">🧩 সাইজ × কালার অনুযায়ী আলাদা দাম (MRP / Offer) ও স্টক</h4>
             <button type="button" class="btn btn-outline btn-sm" style="margin-top:4px;" onclick="generateFashionVariantRows()">🔄 ভ্যারিয়েন্ট টেবিল আপডেট</button>
@@ -342,12 +505,11 @@
           </div>
 
           <div class="form-grid" style="margin-top:8px;">
-            <div class="form-group"><label>কাপড়ের ধরন / ফ্যাব্রিক</label><input type="text" id="pFabric" placeholder="যেমন: ১০০% পিওর কটন"></div>
-            <div class="form-group"><label>ফিটিং ও ওয়াশ কেয়ার</label><input type="text" id="pFitCare" placeholder="রেগুলার ফিট | হাতে ধোয়া যাবে"></div>
+            <div class="form-group"><label>কাপড়ের ধরন / ফ্যাব্রিক</label><input type="text" id="pFabric"></div>
+            <div class="form-group"><label>ফিটিং ও ওয়াশ কেয়ার</label><input type="text" id="pFitCare"></div>
           </div>
         </div>
 
-        <!-- ESSENTIALS PRICE SLABS -->
         <div id="slabsUnitsDrawerPanel" style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:12px; padding:12px; margin:10px 0;">
           <div class="form-group">
             <label>⭐ ডিফল্ট মেইন স্ল্যাব:</label>
@@ -358,8 +520,6 @@
             <input type="text" id="pTiers" placeholder="1kg: 80, 500g: 40, 250g: 22, 100g: 10" oninput="refreshDefaultMainSlabDropdown()">
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
               <button type="button" class="chip-btn" style="background:#fef08a; color:#854d0e;" onclick="generateSecretKgSlabs()">⚡ অটো স্ল্যাব তৈরি করুন</button>
-              <button type="button" class="chip-btn" onclick="document.getElementById('pTiers').value='1kg: 80, 500g: 40, 250g: 22, 100g: 10'; refreshDefaultMainSlabDropdown();">সবজি স্ল্যাব</button>
-              <button type="button" class="chip-btn" onclick="document.getElementById('pTiers').value='100g: 30, 50g: 16, 25g: 8'; refreshDefaultMainSlabDropdown();">মসলা স্ল্যাব</button>
             </div>
           </div>
           <div class="form-group">
@@ -371,7 +531,7 @@
         <div class="form-group"><label>পণ্যের বিস্তারিত বিবরণ</label><textarea id="pDesc" rows="2"></textarea></div>
         <div class="form-grid">
           <label style="display:flex; align-items:center; gap:8px; font-weight:700; color:#b91c1c;">
-            <input type="checkbox" id="pOutOfStock"> ⚠️ পণ্য এখন উপলব্ধ নেই (Unavailable)
+            <input type="checkbox" id="pOutOfStock"> ⚠️ পণ্য এখন উপলব্ধ নেই
           </label>
           <label style="display:flex; align-items:center; gap:8px; font-weight:700;">
             <input type="checkbox" id="pHiddenLongTerm"> 🙈 স্টোর থেকে হাইড রাখুন
@@ -415,26 +575,6 @@
       </div>
       <input type="text" id="adminSkuFinderInput" placeholder="গোপন SKU কোড বা নাম লিখুন..." oninput="renderSkuDeskResults()" style="width:100%; padding:9px; border:1.5px solid #0d9488; border-radius:9px; margin-bottom:10px;">
       <div id="skuDeskResultList"></div>
-    </div>
-
-    <!-- PAGE: HOME CUSTOMIZER -->
-    <div id="pageHomeCustomizer" class="admin-page">
-      <div class="admin-page-topbar">
-        <span style="font-weight:800;">🎨 হোমস্ক্রিন কাস্টমাইজেশন</span>
-        <button type="button" class="admin-back-btn" onclick="backToAdminHub()">← মেনুতে ফিরুন</button>
-      </div>
-      <div style="background:#fff; padding:14px; border-radius:12px; border:1px solid var(--border);">
-        <div class="switch-row"><label>স্পেশাল হাইলাইট ব্যানার চালু</label><input type="checkbox" id="hcBannerEnabled"></div>
-        <div class="form-grid">
-          <div class="form-group"><label>ব্যাজ</label><input type="text" id="hcBannerBadge"></div>
-          <div class="form-group"><label>থিম</label><select id="hcBannerTheme"><option value="theme-sunset">Sunset</option><option value="theme-royal">Royal</option><option value="theme-gold">Gold</option></select></div>
-          <div class="form-group"><label>শিরোনাম</label><input type="text" id="hcBannerTitle"></div>
-          <div class="form-group"><label>বিবরণ</label><input type="text" id="hcBannerSub"></div>
-        </div>
-        <div class="switch-row"><label>ফ্লোটিং প্রোমো পিল চালু</label><input type="checkbox" id="hcFloatingEnabled"></div>
-        <div class="form-group"><label>ফ্লোটিং মেসেজ</label><input type="text" id="hcFloatingText"></div>
-        <button type="button" class="btn btn-success" onclick="saveHomeCustomizerSettings()">✅ সেভ করুন</button>
-      </div>
     </div>
 
     <!-- PAGE: CUSTOMERS -->
@@ -571,12 +711,43 @@
   const DEFAULT_UNITS = ["কিলোগ্রাম / kg", "গ্রাম / g", "লিটার / L", "মিলিলিটার / ml", "সংখ্যা / Piece", "প্যাকেট / Packet", "বক্স (Box)"];
   const FALLBACK_LOGO = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect width='120' height='120' rx='24' fill='%23f97316'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='30' font-weight='900' fill='white'>XQ</text></svg>";
 
+  const DEFAULT_HERO_BANNER = {
+    enabled: true,
+    template: "emerald",
+    kicker: "YOUR EVERYDAY & STYLE DESTINATION",
+    headlineLine1: "এক ঠিকানায়",
+    accentWord: "প্রতিদিনের প্রয়োজন",
+    headlineLine2: "আর আপনার নিজস্ব স্টাইল",
+    subtext: "তাজা বাজার থেকে পছন্দের ফ্যাশন—বিশ্বাস, পছন্দ ও সুবিধা এখন একসাথে।",
+    primaryBtnText: "🛍️ Essentials Shop",
+    primaryBtnTarget: "XQUID_DEPT_ESSENTIALS",
+    secondaryBtnText: "✦ Explore Fashion",
+    secondaryBtnTarget: "XQUID_DEPT_FASHION",
+    bgColor1: "#071f1a",
+    bgColor2: "#0c513d",
+    textColor: "#ffffff",
+    accentColor: "#d5f48a",
+    bgImage: "",
+    showcaseMode: "auto",
+    selectedProductIds: [],
+    trustText: "✓ সহজ অর্ডার | ✓ বাছাই করা পণ্য | ✓ স্থানীয় ডেলিভারি"
+  };
+
+  const HERO_TEMPLATE_PRESETS = {
+    emerald: { bgColor1: "#071f1a", bgColor2: "#0c513d", textColor: "#ffffff", accentColor: "#d5f48a", showcaseMode: "auto" },
+    fashion: { bgColor1: "#32172d", bgColor2: "#9b426c", textColor: "#ffffff", accentColor: "#ffd0e5", showcaseMode: "auto" },
+    festive: { bgColor1: "#9a3412", bgColor2: "#e11d48", textColor: "#ffffff", accentColor: "#fde047", showcaseMode: "auto" },
+    gold:    { bgColor1: "#0f172a", bgColor2: "#b45309", textColor: "#ffffff", accentColor: "#fde047", showcaseMode: "auto" },
+    poster:  { bgColor1: "#1e1b4b", bgColor2: "#0284c7", textColor: "#ffffff", accentColor: "#fde047", showcaseMode: "hidden" }
+  };
+
   window.state = JSON.parse(localStorage.getItem("XQUID_STATE_V10")) || {
     updatedAt: 0,
     storeName: "XQUID",
     whatsappNumber: "9143336117",
     adminPassHash: "",
     freeDeliveryEnabled: true,
+    heroBanner: { ...DEFAULT_HERO_BANNER },
     categories: ["সবজি", "বস্ত্র / ফ্যাশন", "মুদি দ্রব্য", "মসলাপাতি", "ফলমূল"],
     customUnits: [...DEFAULT_UNITS],
     deliveryOptions: [{ id: "deliv_free_default", name: "ফ্রি ডেলিভারি", baseFee: 0, freeAbove: 0, freeMode: "unconditional_free" }],
@@ -590,6 +761,21 @@
   let pendingUploadedPhotos = [];
   let pendingColorImages = {};
   let pendingBrandNamePhoto = null;
+  let pendingHeroBgImage = null;
+  let currentHeroTemplate = "emerald";
+
+  /* HISTORY & BACK BUTTON LOCK IN ADMIN */
+  const adminPageStack = [];
+  window.history.replaceState({ view: 'adminHub' }, '', window.location.href);
+
+  window.addEventListener('popstate', () => {
+    if (adminPageStack.length > 0) {
+      adminPageStack.pop();
+      backToAdminHub(true);
+      return;
+    }
+    window.history.pushState({ view: 'adminHub' }, '', window.location.href);
+  });
 
   async function hashPassword(password) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(password)));
@@ -598,9 +784,7 @@
 
   async function unlockAdminPanel() {
     const entered = document.getElementById("adminGatePassInput").value;
-    if (!window.state.adminPassHash) {
-      window.state.adminPassHash = await hashPassword(INITIAL_DEFAULT_PASS);
-    }
+    if (!window.state.adminPassHash) window.state.adminPassHash = await hashPassword(INITIAL_DEFAULT_PASS);
     const h = await hashPassword(entered);
     if (h === window.state.adminPassHash || entered === INITIAL_DEFAULT_PASS) {
       document.getElementById("adminLoginGate").style.display = "none";
@@ -621,10 +805,13 @@
     document.querySelectorAll(".admin-page").forEach(el => el.classList.remove("active"));
     document.getElementById(pageId)?.classList.add("active");
     if (title) document.getElementById("adminModalHeaderTitle").textContent = title;
+    adminPageStack.push(pageId);
+    window.history.pushState({ view: pageId }, '', window.location.href);
+
+    if (pageId === "pageHeroStudio") loadHeroStudioForm();
     if (pageId === "pageProductList") renderAdminProducts();
     if (pageId === "pageOrders") renderAdminOrders();
     if (pageId === "pageSkuDesk") renderSkuDeskResults();
-    if (pageId === "pageHomeCustomizer") loadHomeCustomizerForm();
     if (pageId === "pageCustomers") renderAdminCustomers();
     if (pageId === "pageCategories") renderAdminCategoriesOrder();
     if (pageId === "pageReturns") renderAdminReturns();
@@ -634,30 +821,182 @@
     if (pageId === "pageSettings") loadSettingsForm();
   }
 
-  function backToAdminHub() {
+  function backToAdminHub(fromPopstate = false) {
     document.querySelectorAll(".admin-page").forEach(el => el.classList.remove("active"));
     document.getElementById("adminHomeHub").classList.add("active");
     document.getElementById("adminModalHeaderTitle").textContent = "⚙️ XQUID অ্যাডমিন কন্ট্রোল প্যানেল";
+    if (!fromPopstate && adminPageStack.length > 0) {
+      adminPageStack.pop();
+    }
   }
 
+  /* =========================================================
+     HERO BANNER STUDIO LOGIC
+     ========================================================= */
+  function loadHeroStudioForm() {
+    const hb = { ...DEFAULT_HERO_BANNER, ...(window.state.heroBanner || {}) };
+    currentHeroTemplate = hb.template || "emerald";
+    pendingHeroBgImage = hb.bgImage || "";
+
+    document.getElementById("hbEnabled").checked = hb.enabled !== false;
+    document.getElementById("hbBgColor1").value = hb.bgColor1 || "#071f1a";
+    document.getElementById("hbBgColor2").value = hb.bgColor2 || "#0c513d";
+    document.getElementById("hbTextColor").value = hb.textColor || "#ffffff";
+    document.getElementById("hbAccentColor").value = hb.accentColor || "#d5f48a";
+
+    document.getElementById("hbKicker").value = hb.kicker || "";
+    document.getElementById("hbHeadline1").value = hb.headlineLine1 || "";
+    document.getElementById("hbAccentWord").value = hb.accentWord || "";
+    document.getElementById("hbHeadline2").value = hb.headlineLine2 || "";
+    document.getElementById("hbSubtext").value = hb.subtext || "";
+
+    const targetOptions = [
+      { label: "সব পণ্য", val: "সব পণ্য" },
+      { label: "Daily Essentials বিভাগ", val: "XQUID_DEPT_ESSENTIALS" },
+      { label: "Fashion & Lifestyle বিভাগ", val: "XQUID_DEPT_FASHION" },
+      ...(window.state.categories || []).map(c => ({ label: `ক্যাটাগরি: ${c}`, val: c }))
+    ];
+    const optHtml = targetOptions.map(o => `<option value="${o.val}">${o.label}</option>`).join("");
+    document.getElementById("hbBtn1Target").innerHTML = optHtml;
+    document.getElementById("hbBtn2Target").innerHTML = optHtml;
+
+    document.getElementById("hbBtn1Text").value = hb.primaryBtnText || "";
+    document.getElementById("hbBtn1Target").value = hb.primaryBtnTarget || "XQUID_DEPT_ESSENTIALS";
+    document.getElementById("hbBtn2Text").value = hb.secondaryBtnText || "";
+    document.getElementById("hbBtn2Target").value = hb.secondaryBtnTarget || "XQUID_DEPT_FASHION";
+    document.getElementById("hbTrustText").value = hb.trustText || "";
+
+    document.getElementById("hbShowcaseMode").value = hb.showcaseMode || "auto";
+    toggleHeroCustomProductPicker();
+
+    const selectedSet = new Set((hb.selectedProductIds || []).map(Number));
+    document.getElementById("heroProdPickList").innerHTML = (window.state.products || []).map(p => `
+      <label style="display:flex; align-items:center; gap:6px; font-size:12px; background:#fff; padding:5px 7px; border-radius:6px; border:1px solid #e2e8f0;">
+        <input type="checkbox" value="${p.id}" ${selectedSet.has(Number(p.id)) ? 'checked' : ''}>
+        <span>${p.name} (₹${p.offerPrice})</span>
+      </label>
+    `).join("") || "<p style='font-size:12px;'>কোনো পণ্য নেই।</p>";
+
+    document.querySelectorAll(".hero-tpl-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-tpl") === currentHeroTemplate);
+    });
+
+    updateHeroLivePreview();
+  }
+
+  function applyHeroTemplate(tplKey) {
+    currentHeroTemplate = tplKey;
+    const preset = HERO_TEMPLATE_PRESETS[tplKey];
+    if (preset) {
+      document.getElementById("hbBgColor1").value = preset.bgColor1;
+      document.getElementById("hbBgColor2").value = preset.bgColor2;
+      document.getElementById("hbTextColor").value = preset.textColor;
+      document.getElementById("hbAccentColor").value = preset.accentColor;
+      document.getElementById("hbShowcaseMode").value = preset.showcaseMode;
+      toggleHeroCustomProductPicker();
+    }
+    document.querySelectorAll(".hero-tpl-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-tpl") === tplKey);
+    });
+    updateHeroLivePreview();
+  }
+
+  function toggleHeroCustomProductPicker() {
+    const mode = document.getElementById("hbShowcaseMode").value;
+    document.getElementById("heroCustomProductPickerWrap").style.display = mode === "custom" ? "block" : "none";
+  }
+
+  function uploadHeroBgImage(inp) {
+    const file = inp?.files?.[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = (e) => {
+      compressImageToDataUrlFromString(e.target.result, 1200, 0.78).then(img => {
+        pendingHeroBgImage = img;
+        updateHeroLivePreview();
+      });
+    };
+    r.readAsDataURL(file);
+  }
+
+  function clearHeroBgImage() {
+    pendingHeroBgImage = "";
+    document.getElementById("hbBgImageFile").value = "";
+    updateHeroLivePreview();
+  }
+
+  function updateHeroLivePreview() {
+    const box = document.getElementById("heroStudioLivePreview");
+    const c1 = document.getElementById("hbBgColor1").value;
+    const c2 = document.getElementById("hbBgColor2").value;
+    const txt = document.getElementById("hbTextColor").value;
+    const acc = document.getElementById("hbAccentColor").value;
+
+    box.style.color = txt;
+    box.style.textAlign = currentHeroTemplate === "poster" ? "center" : "left";
+    if (pendingHeroBgImage) {
+      box.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url("${pendingHeroBgImage}")`;
+    } else {
+      box.style.backgroundImage = `linear-gradient(122deg, ${c1} 0%, ${c2} 100%)`;
+    }
+
+    document.getElementById("prevKicker").textContent = document.getElementById("hbKicker").value;
+    document.getElementById("prevHeadline").innerHTML = `${document.getElementById("hbHeadline1").value} <em style="color:${acc};">${document.getElementById("hbAccentWord").value}</em> ${document.getElementById("hbHeadline2").value}`;
+    document.getElementById("prevSubtext").textContent = document.getElementById("hbSubtext").value;
+
+    const b1 = document.getElementById("prevBtn1");
+    b1.textContent = document.getElementById("hbBtn1Text").value || "Button 1";
+    b1.style.background = acc;
+    b1.style.color = "#0f172a";
+
+    const b2 = document.getElementById("prevBtn2");
+    const b2Val = document.getElementById("hbBtn2Text").value;
+    b2.style.display = b2Val ? "inline-block" : "none";
+    b2.textContent = b2Val;
+  }
+
+  function saveHeroBannerSettings() {
+    const pickedIds = Array.from(document.querySelectorAll("#heroProdPickList input:checked")).map(cb => Number(cb.value)).slice(0, 3);
+    window.state.heroBanner = {
+      enabled: document.getElementById("hbEnabled").checked,
+      template: currentHeroTemplate,
+      kicker: document.getElementById("hbKicker").value.trim(),
+      headlineLine1: document.getElementById("hbHeadline1").value.trim(),
+      accentWord: document.getElementById("hbAccentWord").value.trim(),
+      headlineLine2: document.getElementById("hbHeadline2").value.trim(),
+      subtext: document.getElementById("hbSubtext").value.trim(),
+      primaryBtnText: document.getElementById("hbBtn1Text").value.trim(),
+      primaryBtnTarget: document.getElementById("hbBtn1Target").value,
+      secondaryBtnText: document.getElementById("hbBtn2Text").value.trim(),
+      secondaryBtnTarget: document.getElementById("hbBtn2Target").value,
+      bgColor1: document.getElementById("hbBgColor1").value,
+      bgColor2: document.getElementById("hbBgColor2").value,
+      textColor: document.getElementById("hbTextColor").value,
+      accentColor: document.getElementById("hbAccentColor").value,
+      bgImage: pendingHeroBgImage || "",
+      showcaseMode: document.getElementById("hbShowcaseMode").value,
+      selectedProductIds: pickedIds,
+      trustText: document.getElementById("hbTrustText").value.trim()
+    };
+    saveState();
+    alert("✅ হিরো ব্যানার ডিজাইন ও সেটিংস সেভ এবং লাইভ সিঙ্ক হয়েছে!");
+  }
+
+  /* PRODUCT & FASHION MANAGEMENT */
   function generateNextCategorySku(cat) {
     const low = (cat || "").toLowerCase();
     const pref = (low.includes("বস্ত্র") || low.includes("ফ্যাশন")) ? "CL" : (low.includes("সবজি") ? "VG" : "XQ");
     return `${pref}-${1001 + (window.state.products || []).length}`;
   }
-
   function autoFillSecretSku() {
-    const cat = document.getElementById("pCategory")?.value || "";
-    document.getElementById("pSecretSku").value = generateNextCategorySku(cat);
+    document.getElementById("pSecretSku").value = generateNextCategorySku(document.getElementById("pCategory")?.value || "");
   }
-
   function applyAdminDepartmentMode() {
     const mode = document.getElementById("pDepartment").value;
     document.getElementById("fashionDrawerPanel").style.display = mode === "fashion" ? "block" : "none";
     document.getElementById("slabsUnitsDrawerPanel").style.display = mode === "fashion" ? "none" : "block";
     document.getElementById("essentialsBaseUnitFields").style.display = mode === "fashion" ? "none" : "grid";
   }
-
   function onProductCategoryChange() {
     const cat = (document.getElementById("pCategory").value || "").toLowerCase();
     if (cat.includes("বস্ত্র") || cat.includes("ফ্যাশন") || cat.includes("fashion")) {
@@ -667,20 +1006,12 @@
     if (!document.getElementById("editProdId").value) autoFillSecretSku();
   }
 
-  /* PER-COLOR INDIVIDUAL PHOTO UPLOADER */
-  function onFashionColorsChanged() {
-    renderPerColorPhotoUploader();
-    generateFashionVariantRows();
-  }
-
+  function onFashionColorsChanged() { renderPerColorPhotoUploader(); generateFashionVariantRows(); }
   function renderPerColorPhotoUploader() {
     const wrap = document.getElementById("perColorPhotoUploadGrid");
     if (!wrap) return;
     const colors = (document.getElementById("pColors").value || "").split(",").map(c => c.trim()).filter(Boolean);
-    if (!colors.length) {
-      wrap.innerHTML = `<p style="font-size:12px; color:var(--muted);">উপরে কালার অপশনে রঙের নাম লিখলে (যেমন: লাল, নীল) এখানে প্রতিটি রঙের আলাদা ছবি আপলোড করার বক্স আসবে।</p>`;
-      return;
-    }
+    if (!colors.length) { wrap.innerHTML = `<p style="font-size:12px; color:var(--muted);">কালার অপশনে রঙ লিখলে এখানে প্রতি রঙের ছবি আপলোড বক্স আসবে।</p>`; return; }
     wrap.innerHTML = colors.map(cl => {
       const existingSrc = pendingColorImages[cl] || "";
       const safeCl = cl.replace(/'/g, "\\'");
@@ -715,15 +1046,9 @@
     const combos = (sizes.length ? sizes : [""]).flatMap(size => (colors.length ? colors : [""]).map(color => ({ size, color })));
     const rows = combos.map(c => {
       const found = old.find(v => (v.size || "") === c.size && (v.color || "") === c.color);
-      return found || {
-        ...c,
-        mrp: Number(document.getElementById("pPrice").value) || 0,
-        price: Number(document.getElementById("pOfferPrice").value) || 0,
-        stock: 10
-      };
+      return found || { ...c, mrp: Number(document.getElementById("pPrice").value) || 0, price: Number(document.getElementById("pOfferPrice").value) || 0, stock: 10 };
     });
-    const wrap = document.getElementById("fashionVariantRows");
-    wrap.innerHTML = rows.map((v, i) => `
+    document.getElementById("fashionVariantRows").innerHTML = rows.map(v => `
       <div class="xq-variant-row">
         <input value="${v.size || ''}" placeholder="সাইজ" data-k="size">
         <input value="${v.color || ''}" placeholder="রঙ" data-k="color">
@@ -741,10 +1066,8 @@
       const get = k => row.querySelector(`[data-k="${k}"]`)?.value || "";
       const color = get("color").trim();
       return {
-        size: get("size").trim(),
-        color,
-        mrp: Number(get("mrp")) || 0,
-        price: Number(get("price")) || 0,
+        size: get("size").trim(), color,
+        mrp: Number(get("mrp")) || 0, price: Number(get("price")) || 0,
         stock: Math.max(0, Math.floor(Number(get("stock")) || 0)),
         image: pendingColorImages[color] || ""
       };
@@ -803,8 +1126,7 @@
   function generateSecretKgSlabs() {
     const reg = parseFloat(document.getElementById("pPrice").value) || 60;
     const off = parseFloat(document.getElementById("pOfferPrice").value) || reg;
-    const ratios = [1, 0.5, 0.25, 0.1];
-    document.getElementById("pTiers").value = ratios.map(r => {
+    document.getElementById("pTiers").value = [1, 0.5, 0.25, 0.1].map(r => {
       const lbl = r === 1 ? "1kg" : `${r * 1000}g`;
       return reg !== off ? `${lbl}: ${+(reg*r).toFixed(2)}/${+(off*r).toFixed(2)}` : `${lbl}: ${+(off*r).toFixed(2)}`;
     }).join(", ");
@@ -829,32 +1151,25 @@
     const price = parseFloat(document.getElementById("pPrice").value) || offerPrice;
     const variants = dept === "fashion" ? collectFashionVariantRows() : [];
     const colorImages = { ...(existing?.colorImages || {}), ...pendingColorImages };
-
-    // Ensure main gallery also includes color photos if main gallery is empty
     const colorPhotoVals = Object.values(colorImages).filter(Boolean);
-    const finalImages = pendingUploadedPhotos.length
-      ? [...pendingUploadedPhotos]
-      : (colorPhotoVals.length ? colorPhotoVals : [FALLBACK_LOGO]);
+    const finalImages = pendingUploadedPhotos.length ? [...pendingUploadedPhotos] : (colorPhotoVals.length ? colorPhotoVals : [FALLBACK_LOGO]);
 
     const prodData = {
       id: editId ? Number(editId) : Date.now(),
       sku: document.getElementById("pSecretSku").value.trim() || generateNextCategorySku(category),
       sortOrder: existing?.sortOrder ?? 0,
-      department: dept,
-      name,
+      department: dept, name,
       searchTags: document.getElementById("pSearchTags").value.trim(),
       category,
       baseQty: parseFloat(document.getElementById("pBaseQty").value) || 1,
       baseUnit: document.getElementById("pBaseUnit").value || "সংখ্যা / Piece",
-      price,
-      offerPrice,
+      price, offerPrice,
       tiers: dept === "fashion" ? "" : document.getElementById("pTiers").value.trim(),
       defaultMainSlab: dept === "fashion" ? "" : document.getElementById("pDefaultMainSlabSelect").value,
       units: Array.from(document.querySelectorAll("#unitCheckboxes input:checked")).map(cb => cb.value),
       sizes: (document.getElementById("pSizes").value || "").split(",").map(s => s.trim()).filter(Boolean),
       colors: (document.getElementById("pColors").value || "").split(",").map(s => s.trim()).filter(Boolean),
-      variants,
-      colorImages,
+      variants, colorImages,
       fabric: document.getElementById("pFabric").value.trim(),
       fitCare: document.getElementById("pFitCare").value.trim(),
       images: finalImages,
@@ -980,31 +1295,6 @@
         <button type="button" class="btn btn-outline btn-sm" onclick="editProduct(${p.id})">✏️ এডিট</button>
       </div>
     `).join("");
-  }
-
-  function loadHomeCustomizerForm() {
-    const hc = window.state.homeCustomizer || {};
-    document.getElementById("hcBannerEnabled").checked = !!hc.bannerEnabled;
-    document.getElementById("hcBannerBadge").value = hc.bannerBadge || "";
-    document.getElementById("hcBannerTheme").value = hc.bannerTheme || "theme-sunset";
-    document.getElementById("hcBannerTitle").value = hc.bannerTitle || "";
-    document.getElementById("hcBannerSub").value = hc.bannerSub || "";
-    document.getElementById("hcFloatingEnabled").checked = !!hc.floatingEnabled;
-    document.getElementById("hcFloatingText").value = hc.floatingText || "";
-  }
-
-  function saveHomeCustomizerSettings() {
-    window.state.homeCustomizer = {
-      bannerEnabled: document.getElementById("hcBannerEnabled").checked,
-      bannerBadge: document.getElementById("hcBannerBadge").value,
-      bannerTheme: document.getElementById("hcBannerTheme").value,
-      bannerTitle: document.getElementById("hcBannerTitle").value,
-      bannerSub: document.getElementById("hcBannerSub").value,
-      floatingEnabled: document.getElementById("hcFloatingEnabled").checked,
-      floatingText: document.getElementById("hcFloatingText").value
-    };
-    saveState();
-    alert("✅ সেভ হয়েছে!");
   }
 
   function renderAdminCustomers() {
