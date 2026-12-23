@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" class="loading">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -40,6 +40,10 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@800;900&display=swap" rel="stylesheet">
   <style>
+    /* গ্লিচ বা আন-স্টাইলড পেজ রোধ */
+    html.loading body { visibility: hidden; opacity: 0; }
+    body { transition: opacity 0.18s ease; }
+
     :root {
       --primary: #0d9488;
       --primary-dark: #0f766e;
@@ -65,31 +69,56 @@
     body.keyboard-open .bottom-order-bar,
     body.keyboard-open .ai-fab { display: none !important; }
 
-    .pwa-floating-install {
+    /* আকর্ষণীয় ফ্লোটিং PWA ইনস্টল ব্যানার */
+    .pwa-floating-banner {
       display: none;
       position: sticky;
       top: 0;
-      z-index: 2000;
-      background: linear-gradient(90deg, #0f172a, #0f766e, #312e81);
+      left: 0;
+      width: 100%;
+      z-index: 10000;
+      background: linear-gradient(135deg, #0a192f, #0f766e, #1e3a8a);
       color: #fff;
       padding: 9px 14px;
-      border-bottom: 2px solid #f59e0b;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      border-bottom: 2px solid #f59e0b;
+      font-family: inherit;
+      box-sizing: border-box;
     }
-    .pwa-floating-install.show { display: flex; }
-    .pwa-floating-install button {
+    .pwa-floating-banner.show { display: flex !important; }
+    .pwa-content-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .pwa-app-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .pwa-install-btn {
       background: linear-gradient(135deg, #f59e0b, #f97316);
       color: #0f172a;
       border: none;
       border-radius: 8px;
-      padding: 6px 12px;
+      padding: 7px 14px;
       font-family: inherit;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
+    .pwa-install-btn:active { transform: scale(0.96); }
 
     .alert-banner {
       background: linear-gradient(90deg, #f97316, #e11d48, #4f46e5);
@@ -441,9 +470,16 @@
   </style>
 </head>
 <body onclick="closeDropdownOutside(event)">
-  <div id="pwaFloatingInstallBar" class="pwa-floating-install">
-    <span style="font-size:13px; font-weight:700;">📲 দ্রুত ব্যবহারের জন্য <b>XQUID</b> অ্যাপ ইনস্টল করুন</span>
-    <button type="button" id="pwaFloatingInstallBtn">ইনস্টল</button>
+  <!-- আকর্ষণীয় ফ্লোটিং PWA ইনস্টল ব্যানার -->
+  <div id="pwaFloatingBanner" class="pwa-floating-banner">
+    <div class="pwa-content-area">
+      <img src="xquid-admin-icon.png" alt="XQUID Logo" class="pwa-app-icon" onerror="this.style.display='none'">
+      <div>
+        <div style="font-weight: 800; font-size: 13.5px; color: #facc15; line-height: 1.2;">XQUID অ্যাপটি ইনস্টল করুন</div>
+        <div style="font-size: 11px; opacity: 0.92;">দ্রুত কেনাকাটার জন্য আপনার ফোনে যুক্ত করুন</div>
+      </div>
+    </div>
+    <button type="button" id="pwaInstallTrigger" class="pwa-install-btn">ইনস্টল করুন</button>
   </div>
 
   <div id="alertBanner" class="alert-banner"></div>
@@ -487,8 +523,8 @@
       <h1 id="heroHeadlineDisplay">এক ঠিকানায় <em id="heroAccentText">প্রতিদিনের প্রয়োজন</em><br><span id="heroHeadlineLine2">আর আপনার নিজস্ব স্টাইল</span></h1>
       <p id="heroSubtextDisplay">তাজা বাজার থেকে পছন্দের ফ্যাশন—বিশ্বাস, পছন্দ ও সুবিধা এখন একসাথে।</p>
       <div class="xq-hero-actions" id="heroButtonsRow">
-        <button type="button" id="heroPrimaryBtn" class="xq-hero-btn xq-hero-btn-primary" onclick="setCategory('XQUID_DEPT_ESSENTIALS')">🛍️ Essentials Shop</button>
-        <button type="button" id="heroSecondaryBtn" class="xq-hero-btn xq-hero-btn-glass" onclick="setCategory('XQUID_DEPT_FASHION')">✦ Explore Fashion</button>
+        <button type="button" id="heroPrimaryBtn" class="xq-hero-btn xq-hero-btn-primary" onclick="setCategory('XQUID_DEPT_ESSENTIALS', true)">🛍️ Essentials Shop</button>
+        <button type="button" id="heroSecondaryBtn" class="xq-hero-btn xq-hero-btn-glass" onclick="setCategory('XQUID_DEPT_FASHION', true)">✦ Explore Fashion</button>
       </div>
       <div class="xq-hero-trust" id="heroTrustBadges">
         <span>✓ সহজ অর্ডার</span><span>✓ বাছাই করা পণ্য</span><span>✓ স্থানীয় ডেলিভারি</span>
@@ -514,7 +550,7 @@
       <p>দৈনন্দিন প্রয়োজন ও ফ্যাশন—দুটিই এক জায়গায়</p>
     </div>
     <div class="xquid-dept-grid">
-      <button type="button" class="xquid-dept-card xquid-dept-essentials" onclick="setCategory('XQUID_DEPT_ESSENTIALS')">
+      <button type="button" class="xquid-dept-card xquid-dept-essentials" onclick="setCategory('XQUID_DEPT_ESSENTIALS', true)">
         <img id="deptEssentialsThumbImg" src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=82" alt="Daily Essentials" loading="lazy">
         <span class="xquid-dept-copy">
           <strong>Daily Essentials</strong>
@@ -522,7 +558,7 @@
           <span class="xq-dept-count" id="xqEssentialsCount">পণ্য দেখুন</span>
         </span>
       </button>
-      <button type="button" class="xquid-dept-card xquid-dept-fashion" onclick="setCategory('XQUID_DEPT_FASHION')">
+      <button type="button" class="xquid-dept-card xquid-dept-fashion" onclick="setCategory('XQUID_DEPT_FASHION', true)">
         <img id="deptFashionThumbImg" src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=82" alt="Fashion & Lifestyle" loading="lazy">
         <span class="xquid-dept-copy">
           <strong>Fashion &amp; Lifestyle</strong>
@@ -540,7 +576,7 @@
         <h2 id="xqDeptTitle">Daily Essentials</h2>
         <p id="xqDeptSubtitle">প্রতিদিনের প্রয়োজনীয় পণ্য এক জায়গায়</p>
       </div>
-      <button type="button" class="xq-dept-switch" onclick="setCategory(activeCategory==='XQUID_DEPT_FASHION'?'XQUID_DEPT_ESSENTIALS':'XQUID_DEPT_FASHION')">অন্য বিভাগে যান ↗</button>
+      <button type="button" class="xq-dept-switch" onclick="setCategory(activeCategory==='XQUID_DEPT_FASHION'?'XQUID_DEPT_ESSENTIALS':'XQUID_DEPT_FASHION', true)">অন্য বিভাগে যান ↗</button>
     </div>
     <div id="xqDeptQuickLinks" class="xq-dept-quicklinks"></div>
   </section>
@@ -836,6 +872,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  /* STEP-BY-STEP HISTORY STACK */
   const subViewStack = [];
   let isHandlingPopState = false;
   window.history.replaceState({ view: 'home', depth: 0 }, '', window.location.href);
@@ -928,6 +965,7 @@
     if (idx > -1) subViewStack.splice(idx, 1);
   }
 
+  /* MULTIPLE ADMIN-CONTROLLED HERO BANNERS & ADVERTISEMENTS */
   function normalizeExtraHeroBanners(stateObj) {
     const list = Array.isArray(stateObj?.extraHeroBanners) ? stateObj.extraHeroBanners : [];
     return list
@@ -1004,12 +1042,12 @@
     if (hb.primaryBtnText && hb.primaryBtnText.trim()) {
       pBtn.style.display = "inline-block"; pBtn.textContent = hb.primaryBtnText;
       pBtn.style.background = hb.accentColor || "#c9f178"; pBtn.style.color = "#0f172a";
-      pBtn.onclick = () => hb.primaryBtnTarget && setCategory(hb.primaryBtnTarget);
+      pBtn.onclick = () => hb.primaryBtnTarget && setCategory(hb.primaryBtnTarget, true);
     } else pBtn.style.display = "none";
 
     if (hb.secondaryBtnText && hb.secondaryBtnText.trim()) {
       sBtn.style.display = "inline-block"; sBtn.textContent = hb.secondaryBtnText;
-      sBtn.onclick = () => hb.secondaryBtnTarget && setCategory(hb.secondaryBtnTarget);
+      sBtn.onclick = () => hb.secondaryBtnTarget && setCategory(hb.secondaryBtnTarget, true);
     } else sBtn.style.display = "none";
 
     const trustBox = document.getElementById("heroTrustBadges");
@@ -1072,7 +1110,7 @@
     }
     if (low.includes("কিলোগ্রাম") || low === "kg" || low.includes("/ kg")) return `${qty}kg`;
     if (low.includes("গ্রাম") || low === "g" || low === "gm" || low.includes("/ g")) return `${qty}g`;
-    if (low.includes("মিলিলিটার") || low.includes("ml")) return `${qty}ml`;
+    if (low.includes("মিলিলিটার") || low === "ml") return `${qty}ml`;
     if (low.includes("লিটার") || low === "l" || low.includes("/ l")) return `${qty}L`;
     return formatShortUnit(qty, raw);
   }
@@ -1648,24 +1686,35 @@
         document.getElementById("xqDeptTitle").textContent = mode === "fashion" ? "Fashion & Lifestyle" : "Daily Essentials";
         document.getElementById("xqDeptSubtitle").textContent = mode === "fashion" ? "সাইজ, রং ও স্টাইল বেছে আপনার পছন্দের পোশাক খুঁজুন" : "তাজা বাজার, মুদি ও প্রতিদিনের প্রয়োজনীয় জিনিস সহজে অর্ডার করুন";
         const quick = [{ label: "সব", value: mode === "fashion" ? "XQUID_DEPT_FASHION" : "XQUID_DEPT_ESSENTIALS" }, ...cats.map(c => ({ label: c, value: c }))];
-        document.getElementById("xqDeptQuickLinks").innerHTML = quick.map(x => `<button type="button" class="${activeCategory === x.value ? 'active' : ''}" onclick="setCategory('${x.value.replace(/'/g, "\\'")}')">${x.label}</button>`).join("");
+        document.getElementById("xqDeptQuickLinks").innerHTML = quick.map(x => `<button type="button" class="${activeCategory === x.value ? 'active' : ''}" onclick="setCategory('${x.value.replace(/'/g, "\\'")}', true)">${x.label}</button>`).join("");
       }
     }
 
     const allCats = [...new Set([...(window.state.categories || []), ...visibleProducts.map(p => p.category)].filter(Boolean))];
     document.getElementById("categoryBar").innerHTML = [
       `<button type="button" class="pill ${activeCategory === 'সব পণ্য' ? 'active' : ''}" onclick="setCategory('সব পণ্য')">সব পণ্য</button>`,
-      `<button type="button" class="pill ${activeCategory === 'XQUID_NEW_COLLECTION' ? 'active' : ''}" onclick="setCategory('XQUID_NEW_COLLECTION')">✨ নতুন কালেকশন</button>`,
-      `<button type="button" class="pill ${activeCategory === 'XQUID_DEPT_ESSENTIALS' ? 'active' : ''}" onclick="setCategory('XQUID_DEPT_ESSENTIALS')">Daily Essentials</button>`,
-      `<button type="button" class="pill ${activeCategory === 'XQUID_DEPT_FASHION' ? 'active' : ''}" onclick="setCategory('XQUID_DEPT_FASHION')">Fashion &amp; Lifestyle</button>`,
-      ...allCats.map(c => `<button type="button" class="pill ${activeCategory === c ? 'active' : ''}" onclick="setCategory('${c.replace(/'/g, "\\'")}')">${c}</button>`)
+      `<button type="button" class="pill ${activeCategory === 'XQUID_NEW_COLLECTION' ? 'active' : ''}" onclick="setCategory('XQUID_NEW_COLLECTION', true)">✨ নতুন কালেকশন</button>`,
+      `<button type="button" class="pill ${activeCategory === 'XQUID_DEPT_ESSENTIALS' ? 'active' : ''}" onclick="setCategory('XQUID_DEPT_ESSENTIALS', true)">Daily Essentials</button>`,
+      `<button type="button" class="pill ${activeCategory === 'XQUID_DEPT_FASHION' ? 'active' : ''}" onclick="setCategory('XQUID_DEPT_FASHION', true)">Fashion &amp; Lifestyle</button>`,
+      ...allCats.map(c => `<button type="button" class="pill ${activeCategory === c ? 'active' : ''}" onclick="setCategory('${c.replace(/'/g, "\\'")}', true)">${c}</button>`)
     ].join("");
   }
 
+  /* সরাসরি নির্দিষ্ট ক্যাটাগরির পণ্যের তালিকায় স্মুথ স্ক্রল */
   function setCategory(cat, shouldScroll = false) {
     if (cat !== activeCategory) pushHistoryView('category', cat);
-    activeCategory = cat; renderCategories(); renderProducts();
-    if (shouldScroll && (cat === "XQUID_DEPT_ESSENTIALS" || cat === "XQUID_DEPT_FASHION")) document.getElementById("xqDepartmentWorkspace")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    activeCategory = cat;
+    renderCategories();
+    renderProducts();
+    if (shouldScroll) {
+      setTimeout(() => {
+        const target =
+          document.getElementById("xqDepartmentWorkspace")?.style.display === "block"
+            ? document.getElementById("xqDepartmentWorkspace")
+            : document.getElementById("catalogControls") || document.getElementById("homeCatalogContainer");
+        target?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
   }
 
   function isProductInCart(prodId, colorName = "") {
@@ -1788,7 +1837,7 @@
     const catBanners = s.categoryBanners || {};
     const newItems = expandProductsForCatalog(searchFiltered.filter(isNewCollectionProduct));
     const newSectionHtml = newItems.length
-      ? `<div class="cat-section-block"><div class="cat-section-header"><div class="cat-section-title"><span>✨ নতুন কালেকশন</span> <span style="font-size:11px; color:var(--muted);">(${newItems.length}টি)</span></div><button type="button" class="btn-see-more-cat" onclick="setCategory('XQUID_NEW_COLLECTION')">সব দেখুন →</button></div><div class="horizontal-cat-slider">${newItems.map(p => renderSingleProductCardHtml(p)).join("")}</div></div>`
+      ? `<div class="cat-section-block"><div class="cat-section-header"><div class="cat-section-title"><span>✨ নতুন কালেকশন</span> <span style="font-size:11px; color:var(--muted);">(${newItems.length}টি)</span></div><button type="button" class="btn-see-more-cat" onclick="setCategory('XQUID_NEW_COLLECTION', true)">সব দেখুন →</button></div><div class="horizontal-cat-slider">${newItems.map(p => renderSingleProductCardHtml(p)).join("")}</div></div>`
       : "";
 
     const sectionsHtml = orderedCats.map(catName => {
@@ -1796,11 +1845,11 @@
       if (!catItems.length) return "";
       const cb = catBanners[catName];
       const headerHtml = (cb && cb.enabled)
-        ? `<div class="cat-banner-card ${cb.size === 'large' ? 'banner-large' : ''}" style="${cb.image ? `background-image:url('${cb.image}')` : ''}" onclick="setCategory('${catName.replace(/'/g, "\\'")}')">
+        ? `<div class="cat-banner-card ${cb.size === 'large' ? 'banner-large' : ''}" style="${cb.image ? `background-image:url('${cb.image}')` : ''}" onclick="setCategory('${catName.replace(/'/g, "\\'")}', true)">
             <div class="cat-banner-content"><h3>${cb.title || catName}</h3>${cb.subtitle ? `<p>${cb.subtitle}</p>` : ''}</div>
             <button type="button" class="btn-see-more-cat">সব দেখুন →</button>
            </div>`
-        : `<div class="cat-section-header"><div class="cat-section-title"><span>${catName}</span> <span style="font-size:11px; color:var(--muted);">(${catItems.length}টি)</span></div><button type="button" class="btn-see-more-cat" onclick="setCategory('${catName.replace(/'/g, "\\'")}')">সব দেখুন →</button></div>`;
+        : `<div class="cat-section-header"><div class="cat-section-title"><span>${catName}</span> <span style="font-size:11px; color:var(--muted);">(${catItems.length}টি)</span></div><button type="button" class="btn-see-more-cat" onclick="setCategory('${catName.replace(/'/g, "\\'")}', true)">সব দেখুন →</button></div>`;
 
       return `<div class="cat-section-block">${headerHtml}<div class="horizontal-cat-slider">${catItems.map(p => renderSingleProductCardHtml(p)).join("")}</div></div>`;
     }).join("");
@@ -1982,40 +2031,44 @@
     setTimeout(() => { box.innerHTML += `<div class="msg-ai">${reply}</div>`; box.scrollTop = box.scrollHeight; }, 200);
   }
 
-  (function initIndexPwaInstall() {
-    const KEY = "XQUID_PWA_INSTALLED_FLAG";
-    const bar = document.getElementById("pwaFloatingInstallBar");
-    const btn = document.getElementById("pwaFloatingInstallBtn");
+  /* আকর্ষণীয় ফ্লোটিং PWA ইনস্টল ব্যানার লজিক */
+  (function initPwaBanner() {
+    const banner = document.getElementById('pwaFloatingBanner');
+    const btn = document.getElementById('pwaInstallTrigger');
+    const STORAGE_KEY = 'xquid_pwa_installed_flag';
     let deferredPrompt = null;
 
     const isInstalled = () =>
-      window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia('(display-mode: standalone)').matches ||
       window.navigator.standalone === true ||
-      localStorage.getItem(KEY) === "1";
+      localStorage.getItem(STORAGE_KEY) === 'true';
 
-    const hideForever = () => {
-      localStorage.setItem(KEY, "1");
-      if (bar) bar.classList.remove("show");
-    };
+    if (isInstalled()) return;
 
-    if (isInstalled()) return hideForever();
-
-    window.addEventListener("beforeinstallprompt", (e) => {
+    window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      if (!isInstalled() && bar) bar.classList.add("show");
     });
 
-    btn?.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") hideForever();
-      deferredPrompt = null;
+    if (banner) banner.classList.add('show');
+
+    btn?.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          banner.classList.remove('show');
+          localStorage.setItem(STORAGE_KEY, 'true');
+        }
+        deferredPrompt = null;
+      } else {
+        alert('অ্যাপটি ইনস্টল করতে আপনার ব্রাউজারের মেনু (⋮ বা Share) থেকে "Add to Home Screen" বা "Install app" সিলেক্ট করুন।');
+      }
     });
 
-    window.addEventListener("appinstalled", () => {
-      hideForever();
+    window.addEventListener('appinstalled', () => {
+      banner?.classList.remove('show');
+      localStorage.setItem(STORAGE_KEY, 'true');
       deferredPrompt = null;
     });
   })();
@@ -2044,6 +2097,8 @@
 
   if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   window.init();
+  /* রেন্ডারিং সম্পূর্ণ হলে loading ক্লাস সরিয়ে পেজটি দেখানো */
+  document.documentElement.classList.remove("loading");
 </script>
 
 <script type="module">
