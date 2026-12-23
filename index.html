@@ -55,7 +55,12 @@
       --danger: #dc2626;
       --success: #16a34a;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
     html { overflow-y: scroll; scroll-behavior: smooth; }
     body {
       font-family: 'Hind Siliguri', sans-serif;
@@ -67,58 +72,168 @@
       overflow-anchor: none;
     }
     body.keyboard-open .bottom-order-bar,
-    body.keyboard-open .ai-fab { display: none !important; }
+    body.keyboard-open .pwa-fab-card { display: none !important; }
 
-    /* আকর্ষণীয় ফ্লোটিং PWA ইনস্টল ব্যানার */
-    .pwa-floating-banner {
-      display: none;
-      position: sticky;
-      top: 0;
-      left: 0;
-      width: 100%;
-      z-index: 10000;
-      background: linear-gradient(135deg, #0a192f, #0f766e, #1e3a8a);
-      color: #fff;
-      padding: 9px 14px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      border-bottom: 2px solid #f59e0b;
-      font-family: inherit;
-      box-sizing: border-box;
+    /* ===== গ্লোবাল, ড্র্যাগ-টু-কর্নার, ব্লুম/পপ ও স্লাইডিং PWA ইনস্টল বাটন ===== */
+    @keyframes pwaPulseGlow {
+      0%, 100% {
+        box-shadow: 0 8px 22px rgba(13, 148, 136, 0.38), 0 0 0 0 rgba(249, 115, 22, 0.55);
+      }
+      50% {
+        box-shadow: 0 10px 28px rgba(13, 148, 136, 0.55), 0 0 0 7px rgba(249, 115, 22, 0);
+      }
     }
-    .pwa-floating-banner.show { display: flex !important; }
-    .pwa-content-area {
+
+    .pwa-fab-card {
+      display: none;
+      position: fixed;
+      z-index: 10000;
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+      color: #ffffff;
+      padding: 5px 9px 5px 6px;
+      border-radius: 999px;
+      border: 2px solid #5eead4;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+      touch-action: none;
+      max-width: calc(100vw - 24px);
+      transform-origin: center center;
+      /* ডিফল্টভাবে ছোট ও স্বচ্ছ অবস্থায় থাকবে, লুপে ফুল ফোটার মতো বড় হবে */
+      opacity: 0;
+      transform: scale(0.2) translateY(12px);
+      pointer-events: none;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  opacity 0.45s ease,
+                  top 0.32s ease,
+                  bottom 0.32s ease,
+                  left 0.32s ease,
+                  right 0.32s ease;
+    }
+    .pwa-fab-card.show { display: inline-flex !important; }
+    .pwa-fab-card.bloom-in {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+      animation: pwaPulseGlow 2.4s infinite;
+    }
+    .pwa-fab-card.dragging {
+      transition: none !important;
+      animation: none !important;
+      opacity: 0.95;
+      transform: scale(1.06);
+    }
+
+    /* ৪টি কর্নার পজিশন — হোম পেজে নিচে অর্ডার বার থাকায় ৭২px উপরে */
+    .pwa-fab-card.pos-br { bottom: 72px; right: 12px; flex-direction: row; }
+    .pwa-fab-card.pos-bl { bottom: 72px; left: 12px; flex-direction: row-reverse; }
+    .pwa-fab-card.pos-tl { top: 68px; left: 12px; flex-direction: row-reverse; }
+    .pwa-fab-card.pos-tr { top: 68px; right: 12px; flex-direction: row; }
+
+    /* ডিটেইলস পেজ খোলা থাকলে (অর্ডার বার না থাকায়) একদম নিচের কোণায় নেমে আসবে */
+    body.detail-page-open .pwa-fab-card.pos-br,
+    body.detail-page-open .pwa-fab-card.pos-bl {
+      bottom: 14px !important;
+    }
+
+    .pwa-fab-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .pwa-fab-icon-wrap {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+    .pwa-fab-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid #fde047;
+      background: #fff;
+      display: block;
+      pointer-events: none;
+    }
+    .pwa-dl-mini-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f97316;
+      color: #fff;
+      font-size: 8.5px;
+      font-weight: 900;
       display: flex;
       align-items: center;
-      gap: 10px;
-      min-width: 0;
+      justify-content: center;
+      border: 1.5px solid #fff;
+      pointer-events: none;
     }
-    .pwa-app-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      object-fit: cover;
-      flex-shrink: 0;
-      border: 1px solid rgba(255,255,255,0.35);
+
+    .pwa-fab-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
     }
-    .pwa-install-btn {
-      background: linear-gradient(135deg, #f59e0b, #f97316);
-      color: #0f172a;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 14px;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-      transition: transform 0.2s;
-      flex-shrink: 0;
+    .pwa-fab-text strong {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #fde047;
       white-space: nowrap;
     }
-    .pwa-install-btn:active { transform: scale(0.96); }
+    .pwa-install-pill {
+      font-size: 9px;
+      font-weight: 800;
+      color: #0f172a;
+      background: #a7f3d0;
+      padding: 1px 6px;
+      border-radius: 99px;
+      display: inline-block;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    /* স্লাইডিং প্রম্পট টেক্সট (কর্নার অনুযায়ী দিক বদলাবে) */
+    .pwa-slide-prompt {
+      overflow: hidden;
+      max-width: 0;
+      opacity: 0;
+      white-space: nowrap;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      transition: max-width 0.55s ease, opacity 0.45s ease, padding 0.45s ease;
+      padding: 0;
+    }
+    .pwa-fab-card.slide-open .pwa-slide-prompt {
+      max-width: 185px;
+      opacity: 1;
+      padding: 0 4px;
+    }
+
+    .pwa-detail-hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #0a192f, #0f766e);
+      color: #fff;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .pwa-detail-hero img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.35);
+    }
 
     .alert-banner {
       background: linear-gradient(90deg, #f97316, #e11d48, #4f46e5);
@@ -127,19 +242,19 @@
     }
 
     header {
-      background: rgba(255,255,255,.96);
+      background: rgba(255,255,255,.97);
       border-bottom: 1px solid #e4ebe6;
-      position: sticky; top: 0; z-index: 1000;
+      position: sticky; top: 0; z-index: 1200;
       backdrop-filter: blur(16px);
       box-shadow: 0 3px 14px rgba(20,48,38,.06);
     }
     .header-inner {
       max-width: 1380px; margin: 0 auto; padding: 5px 12px;
-      display: flex; align-items: center; gap: 8px; min-height: 54px;
+      display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; min-height: 54px;
     }
-    .header-left { display: flex; align-items: center; gap: 6px; flex-shrink: 0; cursor: pointer; }
+    .header-left { display: flex; align-items: center; justify-content: flex-start; cursor: pointer; }
     .header-brand-logo { width: 36px; height: 36px; border-radius: 8px; object-fit: contain; }
-    .header-center { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .header-center { min-width: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .brand-title {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: clamp(26px, 4vw, 34px); font-weight: 900; letter-spacing: 2px;
@@ -148,27 +263,7 @@
       text-transform: uppercase; line-height: 1;
     }
     .brand-name-img { display: block; max-width: min(65vw, 300px); max-height: 44px; object-fit: contain; }
-    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .header-user-pill {
-      background: linear-gradient(120deg, #e7f8ef, #f1edff);
-      border: 1px solid #cce9da; color: #164c39; border-radius: 20px;
-      padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 4px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .header-wish-btn {
-      position: relative;
-      background: #fff1f2;
-      border: 1px solid #fecdd3;
-      color: #be123c;
-      border-radius: 999px;
-      padding: 5px 9px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
+    .header-right { display: flex; align-items: center; justify-content: flex-end; }
 
     .menu-wrapper { position: relative; }
     .three-dot-btn {
@@ -177,9 +272,9 @@
       color: #174d3a; font-size: 19px; font-weight: 800; cursor: pointer;
     }
     .dropdown-menu {
-      display: none; position: absolute; right: 0; top: 42px; width: 250px;
+      display: none; position: absolute; right: 0; top: 42px; width: 260px;
       background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22); padding: 8px; z-index: 1500;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22); padding: 8px; z-index: 1600;
       flex-direction: column; gap: 4px;
     }
     .dropdown-menu.open { display: flex; }
@@ -200,6 +295,7 @@
       display: flex; justify-content: space-between; align-items: center; text-decoration: none;
     }
     .menu-item:hover { background: #eff8f2; color: #0e4937; }
+    .menu-sub-label { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .xq-showroom-hero {
       position: relative; isolation: isolate; overflow: hidden;
@@ -354,7 +450,7 @@
       width: 28px; height: 28px; border-radius: 50%;
       border: 1px solid rgba(255,255,255,0.85);
       background: rgba(255,255,255,0.92);
-      color: #64748b; font-size: 14px; font-weight: 900;
+      color: #64748b; font-size: 15px; font-weight: 900;
       display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; box-shadow: 0 3px 8px rgba(15,23,42,0.16);
     }
@@ -411,7 +507,7 @@
     .fk-detail-modal {
       display: none !important; position: fixed !important; inset: 0 !important;
       width: 100vw !important; height: 100vh !important; background: #ffffff !important;
-      z-index: 9999 !important; padding: 0 !important; flex-direction: column !important;
+      z-index: 9500 !important; padding: 0 !important; flex-direction: column !important;
     }
     .fk-detail-modal.open { display: flex !important; }
     .fk-detail-modal .modal-box {
@@ -419,8 +515,23 @@
       max-height: none !important; padding: 0 !important; overflow: hidden !important;
       border-radius: 0 !important; box-shadow: none !important; display: flex !important; flex-direction: column !important;
     }
-    .fk-detail-topbar { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
-    .fk-detail-body { flex: 1; padding: 16px; max-height: none; overflow-y: auto; display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; width: 100%; max-width: 1180px; margin: 0 auto; align-content: start; }
+    .fk-detail-topbar {
+      background: rgba(255,255,255,.97); color: #0f172a; padding: 6px 12px;
+      display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px;
+      min-height: 54px; border-bottom: 1px solid #e4ebe6; flex-shrink: 0;
+    }
+    .fk-detail-brand-center {
+      min-width: 0; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .fk-detail-brand-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(24px, 3.6vw, 32px); font-weight: 900; letter-spacing: 2px;
+      background: linear-gradient(100deg, #0e4937, #147d61 55%, #7655d9);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-transform: uppercase; line-height: 1;
+    }
+    .fk-detail-brand-name-img { display: block; max-width: min(62vw, 280px); max-height: 42px; object-fit: contain; }
+    .fk-detail-body { flex: 1; padding: 16px; max-height: none; overflow-y: auto; display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; width: 100%; max-width: 1180px; margin: 0 auto; align-content: start; padding-bottom: 90px; }
     @media (max-width: 720px) { .fk-detail-body { grid-template-columns: 1fr; gap: 12px; } }
     .fk-detail-rec-section { grid-column: 1 / -1; margin-top: 10px; padding-top: 14px; border-top: 2px solid #e2e8f0; }
     .fk-detail-rec-title { font-size: 17px; font-weight: 900; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -432,6 +543,15 @@
     .fk-thumbs-row { display: flex; gap: 8px; overflow-x: auto; margin-top: 8px; padding-bottom: 4px; }
     .fk-thumb-img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; flex-shrink: 0; }
     .fk-thumb-img.active { border-color: #f97316; }
+
+    .detail-actions-cluster { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .detail-icon-circle-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .detail-icon-circle-btn.active { color: #e11d48; background: #fff1f2; border-color: #fecdd3; }
 
     .xq-detail-essential-slabs .slab-touch-btn { background:#fffdf5; border:1.5px solid #e9a51a; color:#65400b; border-radius:12px; text-align:left; line-height:1.45; padding:7px 9px; }
     .xq-detail-essential-slabs .slab-touch-btn.selected { background:#e9f8ef; border:2px solid #16834b; color:#145c39; }
@@ -478,36 +598,11 @@
     .review-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
     .review-item-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px; font-size: 13px; }
 
-    .ai-fab { position: fixed; bottom: 64px; right: 12px; width: 46px; height: 46px; border-radius: 15px; background: linear-gradient(135deg, #090d16 0%, #312e81 55%, #0891b2 100%); color: #ffffff; border: 1.5px solid #38bdf8; cursor: pointer; z-index: 1500; display: inline-flex; align-items: center; justify-content: center; }
-    .ai-symbol-box { position: relative; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
-    .ai-symbol-box svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .ai-symbol-text { position: relative; z-index: 2; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 900; color: #67e8f9; }
-    .ai-chat-window { display: none; position: fixed; bottom: 118px; right: 12px; width: 320px; max-width: calc(100vw - 24px); background: #fff; border: 1.5px solid #38bdf8; border-radius: 14px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25); z-index: 1600; overflow: hidden; flex-direction: column; }
-    .ai-chat-window.open { display: flex; }
-    .ai-header { background: linear-gradient(135deg, #0f172a, #312e81, #0e7490); color: #fff; padding: 9px 12px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
-    .ai-messages { height: 215px; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 7px; font-size: 13px; background: #f8fafc; }
-    .msg-ai { background: #fff; border: 1px solid #bae6fd; padding: 7px 9px; border-radius: 10px 10px 10px 2px; align-self: flex-start; max-width: 88%; }
-    .msg-user { background: var(--primary); color: #fff; padding: 7px 9px; border-radius: 10px 10px 2px 10px; align-self: flex-end; max-width: 88%; }
-    .ai-input-row { display: flex; border-top: 1px solid var(--border); padding: 7px; gap: 5px; background: #fff; }
-    .ai-input-row input { flex: 1; border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-family: inherit; }
-
     footer { max-width: 1380px; margin: 18px auto 0; padding: 16px 14px; border-top: 2px solid #cbd5e1; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; font-size: 13.5px; background: rgba(255,255,255,0.85); border-radius: 14px 14px 0 0; }
     @media (max-width: 760px) { .xq-showroom-hero { grid-template-columns: 1fr; margin: 10px; padding: 18px 14px; } .form-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body onclick="closeDropdownOutside(event)">
-  <!-- আকর্ষণীয় ফ্লোটিং PWA ইনস্টল ব্যানার -->
-  <div id="pwaFloatingBanner" class="pwa-floating-banner">
-    <div class="pwa-content-area">
-      <img src="xquid-admin-icon.png" alt="XQUID Logo" class="pwa-app-icon" onerror="this.style.display='none'">
-      <div>
-        <div style="font-weight: 800; font-size: 13.5px; color: #facc15; line-height: 1.2;">XQUID অ্যাপটি ইনস্টল করুন</div>
-        <div style="font-size: 11px; opacity: 0.92;">দ্রুত কেনাকাটার জন্য আপনার ফোনে যুক্ত করুন</div>
-      </div>
-    </div>
-    <button type="button" id="pwaInstallTrigger" class="pwa-install-btn">ইনস্টল করুন</button>
-  </div>
-
   <div id="alertBanner" class="alert-banner"></div>
 
   <header>
@@ -521,13 +616,6 @@
       </div>
 
       <div class="header-right">
-        <button type="button" class="header-wish-btn" id="headerWishlistBtn" onclick="openWishlistModal()" title="উইশলিস্ট / পছন্দের পণ্য">
-          ♥ <span id="headerWishCount">0</span>
-        </button>
-        <button type="button" class="header-user-pill" id="headerAccountBtn" onclick="openCustomerAccountModal()">
-          👤 <span id="headerAccountLabel">লগইন</span>
-        </button>
-
         <div class="menu-wrapper">
           <button type="button" class="three-dot-btn" title="মেনু" onclick="toggleDotMenu(event)">⋮</button>
           <div class="dropdown-menu" id="threeDotMenu">
@@ -535,11 +623,19 @@
               <span>মেনু</span>
               <button type="button" class="red-x-btn" title="মেনু বন্ধ করুন" onclick="closeDotMenu()">✕</button>
             </div>
-            <button type="button" class="menu-item" onclick="closeDotMenu(); openWishlistModal();"><span>♥ পছন্দের তালিকা (Wishlist)</span><strong id="menuWishBadge">0</strong></button>
-            <button type="button" class="menu-item" onclick="closeDotMenu(); openCustomerAccountModal();"><span>👤 আমার অ্যাকাউন্ট / হিস্ট্রি</span></button>
+            <button type="button" class="menu-item" onclick="closeDotMenu(); goHome();">
+              <span>🏠 হোম</span>
+            </button>
+            <button type="button" class="menu-item" onclick="closeDotMenu(); openCustomerAccountModal();">
+              <span>👤 <span class="menu-sub-label" id="headerAccountLabel">লগইন</span></span>
+            </button>
+            <button type="button" class="menu-item" onclick="closeDotMenu(); openWishlistModal();">
+              <span>♥ পছন্দের তালিকা (Wishlist)</span><strong id="menuWishBadge">0</strong>
+            </button>
             <button type="button" class="menu-item" onclick="menuAction('trackModal')"><span>📦 অর্ডার ট্র্যাক</span></button>
             <button type="button" class="menu-item" onclick="menuAction('cartModal')"><span>🛒 কার্ট</span><strong id="menuCartBadge">0</strong></button>
             <button type="button" class="menu-item" onclick="menuAction('supportModal')"><span>💬 যোগাযোগ ও রিটার্ন</span></button>
+            <button type="button" class="menu-item" onclick="closeDotMenu(); triggerDirectPwaInstall();"><span>📲 অ্যাপ ইনস্টল</span></button>
           </div>
         </div>
       </div>
@@ -649,11 +745,59 @@
     </div>
   </footer>
 
+  <!-- গ্লোবাল, ড্র্যাগ-টু-কর্নার (অ্যারো ছাড়া), ব্লুম/পপ ও স্লাইডিং PWA অ্যাপ ইনস্টল বাটন -->
+  <div id="pwaFloatingCard" class="pwa-fab-card pos-br" role="region" aria-label="XQUID App Install">
+    <span class="pwa-slide-prompt" id="pwaSlidePromptText">ফোনে অ্যাপ ইনস্টল করতে ক্লিক করুন</span>
+    <div class="pwa-fab-main" title="অ্যাপ ইনস্টল করুন (স্লাইড করে যেকোনো কোণায় নিন)">
+      <div class="pwa-fab-icon-wrap">
+        <img id="pwaFloatingIcon" src="xquid-admin-icon.png" alt="XQUID" class="pwa-fab-icon" onerror="this.style.display='none'">
+        <span class="pwa-dl-mini-badge">⬇</span>
+      </div>
+      <div class="pwa-fab-text">
+        <strong>অ্যাপ ইনস্টল</strong>
+        <span class="pwa-install-pill">Install</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA ইনস্টল বিস্তারিত মডাল -->
+  <div class="modal-backdrop" id="pwaDetailModal" onclick="if(event.target===this) closeModal('pwaDetailModal')">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>📲 XQUID অ্যাপ ইনস্টল</h3>
+        <button type="button" class="red-x-btn" onclick="closeModal('pwaDetailModal')">✕</button>
+      </div>
+      <div class="pwa-detail-hero">
+        <img id="pwaModalHeroIcon" src="xquid-admin-icon.png" alt="XQUID" onerror="this.style.display='none'">
+        <div>
+          <strong style="font-size:16px; color:#facc15;">XQUID Official App</strong>
+          <div style="font-size:12px; opacity:0.9;">হোম স্ক্রিন থেকে দ্রুত কেনাকাটা করুন</div>
+        </div>
+      </div>
+      <ul style="font-size:13.5px; color:#334155; padding-left:18px; margin-bottom:14px; line-height:1.7;">
+        <li>এক ক্লিকেই স্টোর ওপেন করুন</li>
+        <li>দ্রুত লোডিং ও স্মুথ ব্রাউজিং অভিজ্ঞতা</li>
+        <li>সব নতুন অফার ও কালেকশন হাতের নাগালে</li>
+      </ul>
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="pwaModalInstallBtn" class="btn btn-success" style="flex:1; padding:10px;">⬇️ এখনই ইনস্টল করুন</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('pwaDetailModal')">পরে</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- প্রোডাক্ট ডিটেইলস পেজ (হোম পেজের মতো ব্র্যান্ড হেড, ক্রস/ব্যাক বাটন ছাড়া) -->
   <div class="modal-backdrop fk-detail-modal" id="productDetailModal" onclick="if(event.target===this) closeModal('productDetailModal')">
     <div class="modal-box">
       <div class="fk-detail-topbar">
-        <strong id="fkDetailHeaderTitle">পণ্যের বিস্তারিত বিবরণ</strong>
-        <button type="button" class="red-x-btn" onclick="closeModal('productDetailModal')">✕</button>
+        <div onclick="goHome()" title="হোম পেজে যান" style="cursor:pointer; display:flex; align-items:center;">
+          <img id="detailHeaderBrandLogo" class="header-brand-logo" alt="XQUID Logo" style="display:none;">
+        </div>
+        <div class="fk-detail-brand-center" onclick="goHome()" title="হোম পেজে যান">
+          <img id="detailHeaderBrandNameImg" class="fk-detail-brand-name-img" alt="XQUID Brand Name" style="display:none;">
+          <div class="fk-detail-brand-title" id="detailHeaderBrandText">XQUID</div>
+        </div>
+        <div></div>
       </div>
       <div class="fk-detail-body" id="fkDetailBody"></div>
     </div>
@@ -674,27 +818,6 @@
     <div>
       <img id="lightboxImg" src="" alt="Product Full Preview">
       <div id="lightboxCaption" style="color:#fff; font-weight:700; font-size:15px; text-align:center; margin-top:8px;"></div>
-    </div>
-  </div>
-
-  <button type="button" class="ai-fab" onclick="toggleAI()" title="AI অ্যাসিস্ট্যান্ট">
-    <div class="ai-symbol-box">
-      <svg viewBox="0 0 36 36" fill="none"><polygon points="18,2 32,10 32,26 18,34 4,26 4,10" stroke="#38bdf8" stroke-width="1.8" fill="rgba(14,116,144,0.28)"/></svg>
-      <span class="ai-symbol-text">AI</span>
-    </div>
-  </button>
-
-  <div class="ai-chat-window" id="aiChatWindow">
-    <div class="ai-header">
-      <span>⚡ AI স্মার্ট অ্যাসিস্ট্যান্ট</span>
-      <button type="button" class="red-x-btn" onclick="toggleAI()">✕</button>
-    </div>
-    <div class="ai-messages" id="aiMessages">
-      <div class="msg-ai">নমস্কার! আমি <b>AI</b> অ্যাসিস্ট্যান্ট। পণ্যের দাম, নতুন কালেকশন, ফ্যাশন সাইজ-কালার বা অর্ডার ট্র্যাকিং সম্পর্কে জিজ্ঞাসা করুন।</div>
-    </div>
-    <div class="ai-input-row">
-      <input type="text" id="aiInput" placeholder="প্রশ্ন লিখুন..." onkeydown="if(event.key==='Enter') sendAIMessage()">
-      <button type="button" class="btn btn-primary btn-sm" onclick="sendAIMessage()">পাঠান</button>
     </div>
   </div>
 
@@ -818,6 +941,8 @@
 <script>
   const FALLBACK_LOGO = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect width='120' height='120' rx='24' fill='%23f97316'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='30' font-weight='900' fill='white'>XQ</text></svg>";
 
+  const SHARE_DOT_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>`;
+
   const DEFAULT_HERO_BANNER = {
     enabled: true, template: "emerald", kicker: "YOUR EVERYDAY & STYLE DESTINATION",
     headlineLine1: "এক ঠিকানায়", accentWord: "প্রতিদিনের প্রয়োজন", headlineLine2: "আর আপনার নিজস্ব স্টাইল",
@@ -901,14 +1026,12 @@
     renderProducts();
     if (document.getElementById("wishlistModal")?.classList.contains("open")) renderWishlistModal();
     if (detailActiveProdId === id && document.getElementById("productDetailModal")?.classList.contains("open")) {
-      openProductDetailPage(id, detailActiveColor);
+      openProductDetailPage(id, detailActiveColor, true);
     }
   }
   function updateWishlistUI() {
     const count = wishlistIds.length;
-    const hEl = document.getElementById("headerWishCount");
     const mEl = document.getElementById("menuWishBadge");
-    if (hEl) hEl.textContent = count;
     if (mEl) mEl.textContent = count;
   }
   function openWishlistModal() {
@@ -971,9 +1094,9 @@
 
   function goHome() {
     document.querySelectorAll(".modal-backdrop.open").forEach(el => el.classList.remove("open"));
+    document.body.classList.remove("detail-page-open");
     document.getElementById("photoLightbox")?.classList.remove("open");
     document.getElementById("threeDotMenu")?.classList.remove("open");
-    document.getElementById("aiChatWindow")?.classList.remove("open");
     directDraftOrder = null;
     detailActiveProdId = null;
     detailActiveColor = null;
@@ -1004,6 +1127,7 @@
     const el = document.getElementById(id);
     if (el && !el.classList.contains('open')) {
       el.classList.add('open');
+      if (id === "productDetailModal") document.body.classList.add("detail-page-open");
       pushHistoryView('modal', id, meta);
     }
   }
@@ -1013,6 +1137,7 @@
     if (el && el.classList.contains('open')) {
       el.classList.remove('open');
       if (id === "productDetailModal") {
+        document.body.classList.remove("detail-page-open");
         detailActiveProdId = null;
         detailActiveColor = null;
         syncProductQueryParam(null);
@@ -1029,31 +1154,32 @@
   window.addEventListener('popstate', () => {
     isHandlingPopState = true;
     document.getElementById("threeDotMenu")?.classList.remove("open");
-    document.getElementById("aiChatWindow")?.classList.remove("open");
 
     if (subViewStack.length > 0) {
       const popped = subViewStack.pop();
       if (popped.viewType === 'lightbox') {
         document.getElementById("photoLightbox")?.classList.remove("open");
-      } else if (popped.viewType === 'modal' || popped.viewType === 'detail') {
-        const modalId = popped.id || 'productDetailModal';
-        document.getElementById(modalId)?.classList.remove('open');
-        if (modalId === "productDetailModal") {
+      } else if (popped.viewType === 'detail') {
+        const prevDetail = [...subViewStack].reverse().find(s => s.viewType === 'detail');
+        if (prevDetail && prevDetail.meta?.prodId) {
+          openProductDetailPage(prevDetail.meta.prodId, prevDetail.meta.color || null, true);
+        } else {
+          document.getElementById("productDetailModal")?.classList.remove('open');
+          document.body.classList.remove("detail-page-open");
           detailActiveProdId = null;
           detailActiveColor = null;
           syncProductQueryParam(null);
         }
+      } else if (popped.viewType === 'modal') {
+        const modalId = popped.id;
+        document.getElementById(modalId)?.classList.remove('open');
+        if (modalId === "productDetailModal") document.body.classList.remove("detail-page-open");
         if (modalId === "cartModal") {
           directDraftOrder = null;
           updateCartSummaryBar();
           const prevDetail = [...subViewStack].reverse().find(s => s.viewType === 'detail');
           if (prevDetail && prevDetail.meta?.prodId) {
-            const detailEl = document.getElementById("productDetailModal");
-            if (detailEl && !detailEl.classList.contains("open")) {
-              detailEl.classList.add("open");
-              detailActiveProdId = prevDetail.meta.prodId;
-              syncProductQueryParam(prevDetail.meta.prodId);
-            }
+            openProductDetailPage(prevDetail.meta.prodId, prevDetail.meta.color || null, true);
           }
         }
       } else if (popped.viewType === 'category') {
@@ -1569,7 +1695,7 @@
     selectedVariantIndexMap[cardKey] = safeIdx;
 
     if (detailActiveProdId === prodId && document.getElementById("productDetailModal")?.classList.contains("open")) {
-      openProductDetailPage(prodId, colorName);
+      openProductDetailPage(prodId, colorName, true);
       return;
     }
 
@@ -1650,14 +1776,15 @@
 
     const detailEl = document.getElementById("productDetailModal");
     if (detailEl) detailEl.classList.remove("open");
-    openModal("cartModal", { prodId, fromDetail: true });
+    document.body.classList.remove("detail-page-open");
+    openModal("cartModal", { prodId, color: activeColor, fromDetail: true });
   }
 
   function selectDetailSlab(prodId, idx) {
     const p = getProductWithLinkedVariants(prodId), slab = p ? getProductSlabs(p)[Number(idx)] : null;
     if (!slab) return;
     cardSelectionMap[String(prodId)] = { qty: slab.qty, unit: slab.unit, regularPrice: slab.regularPrice, price: slab.price, slabLabel: slab.label, isSlabPrimary: true };
-    openProductDetailPage(prodId);
+    openProductDetailPage(prodId, detailActiveColor, true);
   }
 
   function updateDetailQty(prodId) {
@@ -1667,7 +1794,7 @@
     const unit = document.getElementById(`detailUnit_${prodId}`)?.value || p.baseUnit || "সংখ্যা / Piece";
     if (!Number.isFinite(qty) || qty <= 0) return;
     cardSelectionMap[String(prodId)] = { qty, unit, regularPrice: null, price: calculateSecondaryPrice(p, qty, unit), slabLabel: "", isSlabPrimary: false };
-    openProductDetailPage(prodId);
+    openProductDetailPage(prodId, detailActiveColor, true);
   }
 
   /* PRIORITY RECOMMENDATION ENGINE: Color > Name/Keyword > Category > Global Fallback */
@@ -1695,7 +1822,7 @@
       const nameMatch = keywords.some(k => hay.includes(k));
       const catMatch = curCat && String(p.category || "").trim().toLowerCase() === curCat;
 
-      let tier = 4; // Global fallback
+      let tier = 4;
       let score = 0;
       if (colorMatch) { tier = 1; score += 1000; }
       if (nameMatch) { tier = Math.min(tier, 2); score += 300; }
@@ -1709,17 +1836,67 @@
     return scored.slice(0, limit).map(x => x.p);
   }
 
-  function openProductDetailPage(prodId, preselectColor = null) {
+  function getBrandIconSrc() {
+    const s = window.state || {};
+    return (s.features?.showStoreLogo !== false && s.storeLogo) ? s.storeLogo : "xquid-admin-icon.png";
+  }
+
+  function syncDetailBrandHeader() {
+    const s = window.state || {};
+    const logoEl = document.getElementById("detailHeaderBrandLogo");
+    const brandImgEl = document.getElementById("detailHeaderBrandNameImg");
+    const textEl = document.getElementById("detailHeaderBrandText");
+
+    if (logoEl) {
+      if (s.features?.showStoreLogo !== false && s.storeLogo) {
+        logoEl.src = s.storeLogo;
+        logoEl.style.display = "block";
+      } else {
+        logoEl.style.display = "none";
+      }
+    }
+    if (brandImgEl && textEl) {
+      if (s.brandNameImage) {
+        brandImgEl.src = s.brandNameImage;
+        brandImgEl.style.display = "block";
+        textEl.style.display = "none";
+      } else {
+        brandImgEl.style.display = "none";
+        textEl.style.display = "block";
+        textEl.textContent = s.storeName || "XQUID";
+      }
+    }
+  }
+
+  function syncPwaIcons() {
+    const src = getBrandIconSrc();
+    ["pwaFloatingIcon", "pwaModalHeroIcon"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.src = src;
+        el.style.display = "";
+        el.onerror = () => { el.src = FALLBACK_LOGO; };
+      }
+    });
+  }
+
+  function openProductDetailPage(prodId, preselectColor = null, skipHistoryPush = false) {
     const p = getProductWithLinkedVariants(prodId);
     if (!p) return;
-    detailActiveProdId = prodId;
+
+    const isSwitchingProduct = detailActiveProdId !== null && Number(detailActiveProdId) !== Number(prodId);
+    detailActiveProdId = Number(prodId);
     syncProductQueryParam(prodId);
+    syncDetailBrandHeader();
 
     const isFashion = isFashionDepartmentProduct(p);
     const uniqueColors = isFashion ? getUniqueColorsForProduct(p) : [];
-    const activeColor = isFashion ? (preselectColor || detailActiveColor || p.variantColor || uniqueColors[0] || "") : "";
+    const activeColor = isFashion
+      ? (preselectColor || (!isSwitchingProduct ? detailActiveColor : null) || p.variantColor || uniqueColors[0] || "")
+      : "";
     detailActiveColor = activeColor;
     const cardKey = `${prodId}_detail`;
+    if (isSwitchingProduct) delete selectedVariantIndexMap[cardKey];
 
     const colorVars = isFashion ? getVariantsForColor(p, activeColor) : [];
     const vIdx = Number(selectedVariantIndexMap[cardKey] ?? 0);
@@ -1733,8 +1910,6 @@
     if (!detailGalleryImages.length) detailGalleryImages = [FALLBACK_LOGO];
     detailGalleryIndex = 0;
 
-    document.getElementById("fkDetailHeaderTitle").textContent = p.category || "পণ্যের বিবরণ";
-
     const isVariantUnavailable = !!(isFashion && activeVariant && Number(activeVariant.stock || 0) <= 0);
     const selectedChoice = cardSelectionMap[String(prodId)];
     const curPrice = activeVariant ? Number(activeVariant.price || p.offerPrice) : Number(selectedChoice?.price ?? p.offerPrice);
@@ -1744,7 +1919,8 @@
     const wished = isWishlisted(p.id);
     const recs = getRecommendedProducts(p, activeColor, 8);
 
-    document.getElementById("fkDetailBody").innerHTML = `
+    const bodyEl = document.getElementById("fkDetailBody");
+    bodyEl.innerHTML = `
       <div>
         <div class="fk-gallery-main" onclick="openPhotoLightbox(detailGalleryImages[detailGalleryIndex], '${p.name.replace(/'/g, "\\'")}')">
           <img id="fkMainGalleryImg" src="${detailGalleryImages[0]}" alt="${p.name}">
@@ -1755,7 +1931,10 @@
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
           <h2 style="font-size:20px; font-weight:900; color:#0f172a;">${p.name}${activeColor ? ` <small style="color:#8b315d;font-size:14px;">(${activeColor})</small>` : ''}</h2>
-          <button type="button" class="btn ${wished ? 'btn-danger' : 'btn-outline'} btn-sm" onclick="toggleWishlist(${p.id})">${wished ? '♥ সেভড' : '♡ উইশলিস্ট'}</button>
+          <div class="detail-actions-cluster">
+            <button type="button" class="detail-icon-circle-btn ${wished ? 'active' : ''}" title="${wished ? 'পছন্দের তালিকা থেকে সরান' : 'পছন্দের তালিকায় যোগ করুন'}" onclick="toggleWishlist(${p.id})">${wished ? '♥' : '♡'}</button>
+            <button type="button" class="detail-icon-circle-btn" title="শেয়ার করুন" onclick="shareProduct(${p.id})">${SHARE_DOT_SVG}</button>
+          </div>
         </div>
         <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
           <span style="font-size:26px; font-weight:900; color:${isFashion ? '#8b315d' : '#08734e'};">₹${curPrice}</span>
@@ -1791,7 +1970,7 @@
           <div>
             <div style="font-size:12.5px; font-weight:800; margin-bottom:5px;">🎨 কালার নির্বাচন করুন:</div>
             <div class="xq-color-swatches">
-              ${uniqueColors.map(cl => `<button type="button" class="xq-swatch-chip ${activeColor.toLowerCase() === cl.toLowerCase() ? 'active' : ''}" onclick="selectedVariantIndexMap['${cardKey}']=0; openProductDetailPage(${p.id}, '${cl.replace(/'/g, "\\'")}')">${cl}</button>`).join("")}
+              ${uniqueColors.map(cl => `<button type="button" class="xq-swatch-chip ${activeColor.toLowerCase() === cl.toLowerCase() ? 'active' : ''}" onclick="selectedVariantIndexMap['${cardKey}']=0; openProductDetailPage(${p.id}, '${cl.replace(/'/g, "\\'")}', true)">${cl}</button>`).join("")}
             </div>
           </div>` : ''}
 
@@ -1799,7 +1978,7 @@
           <div>
             <div style="font-size:12.5px; font-weight:800; margin-bottom:5px;">📏 সাইজ নির্বাচন করুন (${activeColor || 'সব'}):</div>
             <div class="xq-size-chips">
-              ${colorVars.map((v, i) => `<button type="button" class="xq-size-chip ${i === safeIdx ? 'active' : ''}" ${Number(v.stock || 0) <= 0 ? 'disabled' : ''} onclick="selectedVariantIndexMap['${cardKey}']=${i}; openProductDetailPage(${p.id}, '${activeColor.replace(/'/g, "\\'")}');">${v.size || 'স্ট্যান্ডার্ড'}</button>`).join("")}
+              ${colorVars.map((v, i) => `<button type="button" class="xq-size-chip ${i === safeIdx ? 'active' : ''}" ${Number(v.stock || 0) <= 0 ? 'disabled' : ''} onclick="selectedVariantIndexMap['${cardKey}']=${i}; openProductDetailPage(${p.id}, '${activeColor.replace(/'/g, "\\'")}', true);">${v.size || 'স্ট্যান্ডার্ড'}</button>`).join("")}
             </div>
           </div>` : ''}
 
@@ -1808,7 +1987,6 @@
         ${p.description ? `<div style="font-size:13.5px; color:#334155;">${p.description}</div>` : ''}
 
         <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline" style="flex:1; padding:11px;" onclick="shareProduct(${p.id})">↗ শেয়ার</button>
           <button type="button" class="btn btn-primary" style="flex:1; padding:11px;" ${(p.outOfStock || isVariantUnavailable) ? 'disabled' : ''} onclick="toggleProductCart(${p.id}, false, '${cardKey}', '${activeColor.replace(/'/g, "\\'")}'); closeModal('productDetailModal');">${(p.outOfStock || isVariantUnavailable) ? '⚠️ উপলব্ধ নেই' : '🛒 কার্টে যোগ'}</button>
           <button type="button" class="btn btn-order-highlight" style="flex:1.2; padding:11px;" ${(p.outOfStock || isVariantUnavailable) ? 'disabled' : ''} onclick="directOrderFromDetail(${p.id}, '${activeColor.replace(/'/g, "\\'")}')">⚡ সরাসরি অর্ডার</button>
         </div>
@@ -1824,11 +2002,21 @@
         </div>
       ` : ''}
     `;
+
+    /* স্ক্রল পজিশন সবসময় একদম ওপরে রাখা */
+    bodyEl.scrollTop = 0;
+    requestAnimationFrame(() => { bodyEl.scrollTop = 0; });
+
     const el = document.getElementById("productDetailModal");
     if (el) {
       el.classList.add("open");
-      const top = subViewStack[subViewStack.length - 1];
-      if (!top || top.id !== "productDetailModal") pushHistoryView('detail', 'productDetailModal', { prodId });
+      document.body.classList.add("detail-page-open");
+      if (!skipHistoryPush) {
+        const top = subViewStack[subViewStack.length - 1];
+        if (!top || top.id !== "productDetailModal" || Number(top.meta?.prodId) !== Number(prodId)) {
+          pushHistoryView('detail', 'productDetailModal', { prodId, color: activeColor });
+        }
+      }
     }
   }
 
@@ -2055,7 +2243,7 @@
   }
 
   async function shareProduct(prodId) {
-    const p = window.state.products.find(x => x.id === prodId);
+    const p = window.state.products.find(x => Number(x.id) === Number(prodId));
     if (!p) return;
     const shareUrl = buildProductUrl(prodId);
     const shareData = { title: p.name || "XQUID Product", text: `${p.name} — XQUID`, url: shareUrl };
@@ -2219,56 +2407,146 @@
     saveState(); alert("আবেদন জমা হয়েছে।"); closeModal("supportModal");
   }
 
-  function toggleAI() { document.getElementById("aiChatWindow").classList.toggle("open"); }
-  function sendAIMessage() {
-    const inp = document.getElementById("aiInput"), q = inp.value.trim();
-    if (!q) return;
-    const box = document.getElementById("aiMessages");
-    box.innerHTML += `<div class="msg-user">${q}</div>`; inp.value = "";
-    const prod = (window.state.products || []).find(p => q.toLowerCase().includes(p.name.toLowerCase()));
-    const reply = prod ? `🛍️ <b>${prod.name}</b> — দাম: <b>₹${prod.offerPrice}</b>` : `আমাদের স্টোরে তাজা সবজি, মুদি পণ্য, নতুন কালেকশন ও ফ্যাশন উপলব্ধ। যোগাযোগ: <b>${window.state.whatsappNumber}</b>`;
-    setTimeout(() => { box.innerHTML += `<div class="msg-ai">${reply}</div>`; box.scrollTop = box.scrollHeight; }, 200);
+  /* ===== গ্লোবাল, ড্র্যাগ-টু-কর্নার (অ্যারো ছাড়া), ব্লুম/পপ ও আনইন্সটল-ডিটেকশন PWA লজিক ===== */
+  let pwaDeferredPrompt = null;
+  const PWA_CORNER_KEY = 'xquid_pwa_corner_pos';
+  const PWA_CORNERS = ['pos-br', 'pos-bl', 'pos-tl', 'pos-tr'];
+  let pwaLoopTimer = null;
+
+  function applyPwaCorner(cornerClass) {
+    const card = document.getElementById('pwaFloatingCard');
+    if (!card) return;
+    PWA_CORNERS.forEach(c => card.classList.remove(c));
+    card.classList.add(PWA_CORNERS.includes(cornerClass) ? cornerClass : 'pos-br');
+    card.style.left = '';
+    card.style.top = '';
+    card.style.right = '';
+    card.style.bottom = '';
+    try { localStorage.setItem(PWA_CORNER_KEY, cornerClass); } catch (e) {}
   }
 
-  /* আকর্ষণীয় ফ্লোটিং PWA ইনস্টল ব্যানার লজিক */
-  (function initPwaBanner() {
-    const banner = document.getElementById('pwaFloatingBanner');
-    const btn = document.getElementById('pwaInstallTrigger');
-    const STORAGE_KEY = 'xquid_pwa_installed_flag';
-    let deferredPrompt = null;
+  function isAppInstalledNow() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
 
-    const isInstalled = () =>
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.navigator.standalone === true ||
-      localStorage.getItem(STORAGE_KEY) === 'true';
+  async function triggerDirectPwaInstall() {
+    if (pwaDeferredPrompt) {
+      pwaDeferredPrompt.prompt();
+      const { outcome } = await pwaDeferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        const card = document.getElementById('pwaFloatingCard');
+        if (card) card.classList.remove('show', 'bloom-in', 'slide-open');
+        closeModal('pwaDetailModal');
+      }
+      pwaDeferredPrompt = null;
+    } else {
+      openModal('pwaDetailModal');
+    }
+  }
 
-    if (isInstalled()) return;
+  (function initPwaFabSystem() {
+    const card = document.getElementById('pwaFloatingCard');
+    const modalBtn = document.getElementById('pwaModalInstallBtn');
+    if (!card) return;
+
+    /* অ্যাপ যদি অলরেডি ইনস্টল করা থাকে (Standalone মোডে চলে), তবে দেখাবে না;
+       আর আনইন্সটল করে ব্রাউজারে ঢুকলে আবার স্বয়ংক্রিয়ভাবে দেখা যাবে */
+    if (isAppInstalledNow()) return;
+
+    const savedCorner = localStorage.getItem(PWA_CORNER_KEY) || 'pos-br';
+    applyPwaCorner(savedCorner);
+    card.classList.add('show');
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
-      deferredPrompt = e;
+      pwaDeferredPrompt = e;
+      if (!isAppInstalledNow()) card.classList.add('show');
     });
 
-    if (banner) banner.classList.add('show');
+    window.addEventListener('appinstalled', () => {
+      card.classList.remove('show', 'bloom-in', 'slide-open');
+      if (pwaLoopTimer) clearInterval(pwaLoopTimer);
+      closeModal('pwaDetailModal');
+      pwaDeferredPrompt = null;
+    });
 
-    btn?.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          banner.classList.remove('show');
-          localStorage.setItem(STORAGE_KEY, 'true');
-        }
-        deferredPrompt = null;
+    modalBtn?.addEventListener('click', () => {
+      if (pwaDeferredPrompt) {
+        triggerDirectPwaInstall();
       } else {
         alert('অ্যাপটি ইনস্টল করতে আপনার ব্রাউজারের মেনু (⋮ বা Share) থেকে "Add to Home Screen" বা "Install app" সিলেক্ট করুন।');
       }
     });
 
-    window.addEventListener('appinstalled', () => {
-      banner?.classList.remove('show');
-      localStorage.setItem(STORAGE_KEY, 'true');
-      deferredPrompt = null;
+    /* ফুল ফোটার মতো ব্লুম-ইন -> টেক্সট স্লাইড আউট -> টেক্সট স্লাইড ইন -> ব্লুম-আউট লুপ */
+    let isDragging = false;
+    function runBloomCycle() {
+      if (isDragging || isAppInstalledNow()) return;
+      card.classList.add('bloom-in');
+      setTimeout(() => {
+        if (!isDragging) card.classList.add('slide-open');
+      }, 900);
+      setTimeout(() => {
+        if (!isDragging) card.classList.remove('slide-open');
+      }, 5400);
+      setTimeout(() => {
+        if (!isDragging) card.classList.remove('bloom-in');
+      }, 7200);
+    }
+
+    setTimeout(runBloomCycle, 1200);
+    pwaLoopTimer = setInterval(runBloomCycle, 12000);
+
+    /* টাচ/মাউস স্লাইড করে যেকোনো কোণায় নিয়ে যাওয়ার লজিক (ট্যাপ করলে ইনস্টল খুলবে) */
+    let startX = 0, startY = 0, curX = 0, curY = 0, moved = false;
+
+    const onPointerDown = (e) => {
+      const pt = e.touches ? e.touches[0] : e;
+      startX = pt.clientX;
+      startY = pt.clientY;
+      curX = startX;
+      curY = startY;
+      moved = false;
+      isDragging = false;
+    };
+
+    const onPointerMove = (e) => {
+      const pt = e.touches ? e.touches[0] : e;
+      const dx = pt.clientX - startX;
+      const dy = pt.clientY - startY;
+      if (Math.hypot(dx, dy) > 10) {
+        moved = true;
+        isDragging = true;
+        card.classList.add('dragging', 'bloom-in');
+        card.classList.remove('slide-open');
+        const rect = card.getBoundingClientRect();
+        card.style.left = Math.max(6, Math.min(window.innerWidth - rect.width - 6, pt.clientX - rect.width / 2)) + 'px';
+        card.style.top = Math.max(6, Math.min(window.innerHeight - rect.height - 6, pt.clientY - rect.height / 2)) + 'px';
+        card.style.right = 'auto';
+        card.style.bottom = 'auto';
+        if (e.cancelable) e.preventDefault();
+      }
+      curX = pt.clientX;
+      curY = pt.clientY;
+    };
+
+    const onPointerUp = () => {
+      if (moved) {
+        card.classList.remove('dragging');
+        const isRight = curX >= window.innerWidth / 2;
+        const isBottom = curY >= window.innerHeight / 2;
+        const nextCorner = isBottom ? (isRight ? 'pos-br' : 'pos-bl') : (isRight ? 'pos-tr' : 'pos-tl');
+        applyPwaCorner(nextCorner);
+        moved = false;
+        isDragging = false;
+      }
+    };
+
+    card.addEventListener('touchstart', onPointerDown, { passive: true });
+    card.addEventListener('touchmove', onPointerMove, { passive: false });
+    card.addEventListener('touchend', onPointerUp, { passive: true });
+    card.addEventListener('click', (e) => {
+      if (!moved) triggerDirectPwaInstall();
     });
   })();
 
@@ -2280,13 +2558,13 @@
     const found = (window.state.products || []).find(p => String(p.id) === String(pid));
     if (found) {
       deepLinkProductOpened = true;
-      openProductDetailPage(found.id);
+      openProductDetailPage(found.id, null, true);
     }
   }
 
   window.init = function() {
     const s = window.state;
-    syncCustomerAccountUI(); updateWishlistUI(); applyHeroBannerConfig();
+    syncCustomerAccountUI(); updateWishlistUI(); applyHeroBannerConfig(); syncDetailBrandHeader(); syncPwaIcons();
     const logoEl = document.getElementById("headerBrandLogo");
     if (logoEl) { if (s.features?.showStoreLogo !== false && s.storeLogo) { logoEl.src = s.storeLogo; logoEl.style.display = "block"; } else logoEl.style.display = "none"; }
     const brandImgEl = document.getElementById("headerBrandNameImg"), brandTextEl = document.getElementById("headerStoreName");
