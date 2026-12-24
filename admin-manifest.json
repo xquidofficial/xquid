@@ -3,8 +3,8 @@
   "name": "XQUID Admin Panel",
   "short_name": "XQUID Admin",
   "description": "XQUID Admin Control Panel",
-  "start_url": "/xquid/admin.html",
-  "scope": "/xquid/",
+  "start_url": "https://xquidofficial.github.io/xquid/admin.html",
+  "scope": "https://xquidofficial.github.io/xquid/admin.html",
   "display": "standalone",
   "background_color": "#f8fafc",
   "theme_color": "#0d9488",
@@ -14,13 +14,13 @@
       "src": "https://xquidofficial.github.io/xquid/xquid-admin-icon.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "https://xquidofficial.github.io/xquid/xquid-admin-icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
