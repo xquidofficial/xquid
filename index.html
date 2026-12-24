@@ -873,6 +873,7 @@
   let cart = [], activeCategory = "সব পণ্য", appliedCoupon = null;
   let directDraftOrder = null;
   let imgIndexMap = {}, cardSelectionMap = {}, expandedDetailsMap = {}, selectedVariantIndexMap = {};
+  let lastDetailSelectionMap = {}; // ব্যাক করলে কালার, সাইজ ও গ্যালারি স্টেট ধরে রাখার জন্য
   let detailGalleryImages = [], detailGalleryIndex = 0, detailActiveProdId = null, detailActiveColor = null;
   let currentHeroSlideIndex = 0, heroAutoSlideTimer = null, heroStreamTimers = [];
   window.selectedColorByCardKey = window.selectedColorByCardKey || {};
@@ -976,7 +977,19 @@
         detailActiveColor = null;
         syncProductQueryParam(null);
       }
-      if (id === "cartModal") { directDraftOrder = null; updateCartSummaryBar(); }
+      if (id === "cartModal") {
+        const prevMeta = subViewStack.find(s => s.id === "cartModal")?.meta;
+        directDraftOrder = null;
+        updateCartSummaryBar();
+        if (prevMeta?.fromDetail && prevMeta?.prodId) {
+          const saved = lastDetailSelectionMap[prevMeta.prodId];
+          const restoreColor = saved?.color || prevMeta.color || null;
+          if (saved && typeof saved.vIdx === "number") {
+            selectedVariantIndexMap[`${prevMeta.prodId}_detail`] = saved.vIdx;
+          }
+          openProductDetailPage(prevMeta.prodId, restoreColor, true, saved?.scrollTop ?? null);
+        }
+      }
       updateBottomOrderBarVisibility();
       const idx = subViewStack.findIndex(s => s.id === id);
       if (idx > -1) subViewStack.splice(idx, 1);
@@ -997,7 +1010,12 @@
       } else if (popped.viewType === 'detail') {
         const prevDetail = [...subViewStack].reverse().find(s => s.viewType === 'detail');
         if (prevDetail && prevDetail.meta?.prodId) {
-          openProductDetailPage(prevDetail.meta.prodId, prevDetail.meta.color || null, true);
+          const saved = lastDetailSelectionMap[prevDetail.meta.prodId];
+          const restoreColor = saved?.color || prevDetail.meta.color || null;
+          if (saved && typeof saved.vIdx === "number") {
+            selectedVariantIndexMap[`${prevDetail.meta.prodId}_detail`] = saved.vIdx;
+          }
+          openProductDetailPage(prevDetail.meta.prodId, restoreColor, true, saved?.scrollTop ?? null);
         } else {
           document.getElementById("productDetailModal")?.classList.remove('open');
           document.body.classList.remove("detail-page-open");
@@ -1013,8 +1031,14 @@
           directDraftOrder = null;
           updateCartSummaryBar();
           const prevDetail = [...subViewStack].reverse().find(s => s.viewType === 'detail');
-          if (prevDetail && prevDetail.meta?.prodId) {
-            openProductDetailPage(prevDetail.meta.prodId, prevDetail.meta.color || null, true);
+          const restoreProdId = popped.meta?.prodId || prevDetail?.meta?.prodId;
+          if (restoreProdId) {
+            const saved = lastDetailSelectionMap[restoreProdId];
+            const restoreColor = saved?.color || popped.meta?.color || prevDetail?.meta?.color || null;
+            if (saved && typeof saved.vIdx === "number") {
+              selectedVariantIndexMap[`${restoreProdId}_detail`] = saved.vIdx;
+            }
+            openProductDetailPage(restoreProdId, restoreColor, true, saved?.scrollTop ?? null);
           }
         }
       } else if (popped.viewType === 'category') {
@@ -1310,7 +1334,7 @@
     return +(basePrice * (qty / baseQty)).toFixed(2);
   }
   function getCardState(product, cardKey = null) {
-    const key = cardKey || String(product.id);
+    const key = isFashionDepartmentProduct(product) ? (cardKey || String(product.id)) : String(product.id);
     if (!cardSelectionMap[key]) {
       if (isFashionDepartmentProduct(product)) {
         const v = product.variants?.[selectedVariantIndexMap[key] ?? 0];
@@ -1449,14 +1473,30 @@
   function directOrderFromDetail(prodId, colorName = "") {
     const p = getProductWithLinkedVariants(prodId); if (!p) return;
     const mode = window.state.features?.directOrderMode || "temp_only", isFashion = isFashionDepartmentProduct(p);
-    const domSel = readActiveDetailVariantFromDOM(prodId, colorName), activeColor = domSel.color, cardKey = `${prodId}_detail`;
+    const domSel = readActiveDetailVariantFromDOM(prodId, colorName), activeColor = domSel.color;
+    const cardKey = isFashion ? `${prodId}_detail` : String(prodId);
+
+    // ব্যাক করলে একই কালার, সাইজ ও স্ক্রোল পজিশনে ফেরার জন্য সেভ করে রাখা
+    const scrollBody = document.getElementById("fkDetailBody");
+    lastDetailSelectionMap[prodId] = {
+      color: activeColor,
+      vIdx: Number(selectedVariantIndexMap[`${prodId}_detail`] ?? 0),
+      scrollTop: scrollBody ? scrollBody.scrollTop : 0
+    };
+
     if (mode === "cart") {
       if (!isProductInCart(prodId, activeColor)) toggleProductCart(prodId, true, cardKey, activeColor);
     } else {
       const v = domSel.variant, st = getCardState(p, cardKey);
       const variantText = isFashion ? [v?.size || domSel.size, activeColor].filter(Boolean).join(", ") : "";
       const chosenPrice = isFashion ? Number(v?.price || p.offerPrice) : st.price;
-      directDraftOrder = [{ key: `direct_${prodId}_${variantText}_${st.qty}`, prodId, sku: p.sku || "", category: p.category || "", allowCancel: p.allowCancel !== false, name: p.name, unit: isFashion ? "সংখ্যা / Piece" : st.unit, variant: variantText, qty: isFashion ? 1 : st.qty, stepQty: isFashion ? 1 : st.qty, stepPrice: chosenPrice, total: chosenPrice, isDirectDraft: true }];
+      directDraftOrder = [{
+        key: `direct_${prodId}_${variantText}_${st.qty}_${st.unit}`,
+        prodId, sku: p.sku || "", category: p.category || "", allowCancel: p.allowCancel !== false,
+        name: p.name, unit: isFashion ? "সংখ্যা / Piece" : st.unit, variant: variantText,
+        qty: isFashion ? 1 : st.qty, stepQty: isFashion ? 1 : st.qty, stepPrice: chosenPrice,
+        total: chosenPrice, isDirectDraft: true
+      }];
     }
     const detailEl = document.getElementById("productDetailModal");
     if (detailEl) detailEl.classList.remove("open");
@@ -1468,6 +1508,7 @@
     const p = getProductWithLinkedVariants(prodId), slab = p ? getProductSlabs(p)[Number(idx)] : null;
     if (!slab) return;
     cardSelectionMap[String(prodId)] = { qty: slab.qty, unit: slab.unit, regularPrice: slab.regularPrice, price: slab.price, slabLabel: slab.label, isSlabPrimary: true };
+    renderProducts();
     refreshDetailModalView();
   }
 
@@ -1477,6 +1518,7 @@
     const unit = document.getElementById(`detailUnit_${prodId}`)?.value || p.baseUnit || "সংখ্যা / Piece";
     if (!Number.isFinite(qty) || qty <= 0) return;
     cardSelectionMap[String(prodId)] = { qty, unit, regularPrice: null, price: calculateSecondaryPrice(p, qty, unit), slabLabel: "", isSlabPrimary: false };
+    renderProducts();
     refreshDetailModalView();
   }
 
@@ -1532,7 +1574,13 @@
     const activeColor = isFashion ? (preselectColor || (!isSwitchingProduct ? detailActiveColor : null) || p.variantColor || uniqueColors[0] || "") : "";
     detailActiveColor = activeColor;
     const cardKey = `${prodId}_detail`;
-    if (isSwitchingProduct) delete selectedVariantIndexMap[cardKey];
+
+    // কেবল নতুন প্রোডাক্টে গেলে এবং সেভ করা না থাকলেই ডিফল্ট ০ হবে
+    if (isSwitchingProduct && !skipHistoryPush) {
+      const saved = lastDetailSelectionMap[prodId];
+      if (saved && typeof saved.vIdx === "number") selectedVariantIndexMap[cardKey] = saved.vIdx;
+      else delete selectedVariantIndexMap[cardKey];
+    }
 
     const colorVars = isFashion ? getVariantsForColor(p, activeColor) : [];
     const vIdx = Number(selectedVariantIndexMap[cardKey] ?? 0), safeIdx = vIdx >= 0 && vIdx < colorVars.length ? vIdx : 0;
@@ -1545,7 +1593,7 @@
     detailGalleryIndex = 0;
 
     const isVariantUnavailable = !!(isFashion && activeVariant && Number(activeVariant.stock || 0) <= 0);
-    const selectedChoice = cardSelectionMap[String(prodId)];
+    const selectedChoice = !isFashion ? getCardState(p, String(prodId)) : cardSelectionMap[String(prodId)];
     const curPrice = activeVariant ? Number(activeVariant.price || p.offerPrice) : Number(selectedChoice?.price ?? p.offerPrice);
     const curMrp = activeVariant ? Number(activeVariant.mrp || p.price || curPrice) : Number(selectedChoice?.regularPrice || p.price || curPrice);
     const discPct = curMrp > curPrice ? Math.round(((curMrp - curPrice) / curMrp) * 100) : 0;
@@ -1581,7 +1629,7 @@
           <section class="xq-detail-options xq-detail-essential-slabs" style="border:1px solid #f2d28a;border-radius:12px;padding:10px;background:#fffdf5;">
             <div style="font-weight:900;margin-bottom:8px;color:#65400b;">📊 পরিমাণ অনুযায়ী দাম নির্বাচন করুন</div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:7px;">
-              ${getProductSlabs(p).map((sl, si) => `<button type="button" class="slab-touch-btn ${cardSelectionMap[String(prodId)]?.slabLabel === sl.label ? 'selected' : ''}" onclick="selectDetailSlab(${prodId},${si})"><strong>${sl.cleanLabel}</strong><br><span class="xq-slab-current-price">₹${Number(sl.price).toFixed(2)}</span>${sl.regularPrice && sl.regularPrice > sl.price ? ` <small class="xq-slab-old-price">₹${Number(sl.regularPrice).toFixed(2)}</small>` : ''}</button>`).join("")}
+              ${getProductSlabs(p).map((sl, si) => `<button type="button" class="slab-touch-btn ${selectedChoice?.slabLabel === sl.label ? 'selected' : ''}" onclick="selectDetailSlab(${prodId},${si})"><strong>${sl.cleanLabel}</strong><br><span class="xq-slab-current-price">₹${Number(sl.price).toFixed(2)}</span>${sl.regularPrice && sl.regularPrice > sl.price ? ` <small class="xq-slab-old-price">₹${Number(sl.regularPrice).toFixed(2)}</small>` : ''}</button>`).join("")}
             </div>
           </section>` : ''}
 
@@ -1589,21 +1637,21 @@
           <section style="border:1px solid #d8e5df;border-radius:11px;padding:10px;background:#f8fcf9;">
             <div style="font-weight:800;margin-bottom:6px;">নিজের পরিমাণ নির্বাচন করুন</div>
             <div class="custom-qty-unit-row">
-              <input type="number" id="detailQty_${prodId}" min="0.01" step="any" value="${cardSelectionMap[String(prodId)]?.qty || p.baseQty || 1}">
-              <select id="detailUnit_${prodId}">${(p.units && p.units.length ? p.units : [p.baseUnit || 'সংখ্যা / Piece']).map(u => `<option value="${u}" ${u === (cardSelectionMap[String(prodId)]?.unit || p.baseUnit) ? 'selected' : ''}>${u}</option>`).join('')}</select>
+              <input type="number" id="detailQty_${prodId}" min="0.01" step="any" value="${selectedChoice?.qty || p.baseQty || 1}">
+              <select id="detailUnit_${prodId}">${(p.units && p.units.length ? p.units : [p.baseUnit || 'সংখ্যা / Piece']).map(u => `<option value="${u}" ${u === (selectedChoice?.unit || p.baseUnit) ? 'selected' : ''}>${u}</option>`).join('')}</select>
               <button type="button" class="btn btn-outline btn-sm" onclick="updateDetailQty(${prodId})">প্রয়োগ</button>
             </div>
           </section>` : ''}
 
-        ${uniqueColors.length ? `<div><div style="font-size:12.5px; font-weight:800; margin-bottom:5px;">🎨 কালার নির্বাচন করুন:</div><div class="xq-color-swatches">${uniqueColors.map(cl => `<button type="button" class="xq-swatch-chip ${activeColor.toLowerCase() === cl.toLowerCase() ? 'active' : ''}" onclick="selectedVariantIndexMap['${cardKey}']=0; openProductDetailPage(${p.id}, '${cl.replace(/'/g, "\\'")}', true)">${cl}</button>`).join("")}</div></div>` : ''}
-        ${isFashion && colorVars.length ? `<div><div style="font-size:12.5px; font-weight:800; margin-bottom:5px;">📏 সাইজ নির্বাচন করুন (${activeColor || 'সব'}):</div><div class="xq-size-chips">${colorVars.map((v, i) => `<button type="button" class="xq-size-chip ${i === safeIdx ? 'active' : ''}" ${Number(v.stock || 0) <= 0 ? 'disabled' : ''} onclick="selectedVariantIndexMap['${cardKey}']=${i}; openProductDetailPage(${p.id}, '${activeColor.replace(/'/g, "\\'")}', true);">${v.size || 'স্ট্যান্ডার্ড'}</button>`).join("")}</div></div>` : ''}
+        ${uniqueColors.length ? `<div><div style="font-size:12.5px; font-weight:800; margin-bottom:5px;">🎨 কালার নির্বাচন করুন:</div><div class="xq-color-swatches">${uniqueColors.map(cl => `<button type="button" class="xq-swatch-chip ${activeColor.toLowerCase() === cl.toLowerCase() ? 'active' : ''}" onclick="selectedVariantIndexMap['${cardKey}']=0; lastDetailSelectionMap[${prodId}]={color:'${cl.replace(/'/g, "\\'")}', vIdx:0}; openProductDetailPage(${p.id}, '${cl.replace(/'/g, "\\'")}', true)">${cl}</button>`).join("")}</div></div>` : ''}
+        ${isFashion && colorVars.length ? `<div><div style="font-size:12.5px; font-weight:800; margin-bottom:5px;">📏 সাইজ নির্বাচন করুন (${activeColor || 'সব'}):</div><div class="xq-size-chips">${colorVars.map((v, i) => `<button type="button" class="xq-size-chip ${i === safeIdx ? 'active' : ''}" ${Number(v.stock || 0) <= 0 ? 'disabled' : ''} onclick="selectedVariantIndexMap['${cardKey}']=${i}; lastDetailSelectionMap[${prodId}]={color:'${activeColor.replace(/'/g, "\\'")}', vIdx:${i}}; openProductDetailPage(${p.id}, '${activeColor.replace(/'/g, "\\'")}', true);">${v.size || 'স্ট্যান্ডার্ড'}</button>`).join("")}</div></div>` : ''}
 
         ${p.fabric ? `<div style="background:#f5f3ff; padding:8px; border-radius:8px; font-size:13px;">🧵 <strong>কাপড়:</strong> ${p.fabric}</div>` : ''}
         ${p.fitCare ? `<div style="background:#f0fdfa; padding:8px; border-radius:8px; font-size:13px;">✨ <strong>ফিটিং ও কেয়ার:</strong> ${p.fitCare}</div>` : ''}
         ${p.description ? `<div style="font-size:13.5px; color:#334155;">${p.description}</div>` : ''}
 
         <div id="detailMainActionsRow" style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-card-cart ${inCart ? 'in-cart' : ''}" style="flex:1; padding:11px; min-height:42px;" ${(p.outOfStock || isVariantUnavailable) ? 'disabled' : ''} onclick="toggleProductCart(${p.id}, false, '${cardKey}', '${activeColor.replace(/'/g, "\\'")}'); refreshDetailModalView();">${(p.outOfStock || isVariantUnavailable) ? '⚠️ উপলব্ধ নেই' : (inCart ? '✓ কার্টে যুক্ত আছে (সরান)' : '🛒 কার্টে যোগ')}</button>
+          <button type="button" class="btn btn-card-cart ${inCart ? 'in-cart' : ''}" style="flex:1; padding:11px; min-height:42px;" ${(p.outOfStock || isVariantUnavailable) ? 'disabled' : ''} onclick="toggleProductCart(${p.id}, false, '${isFashion ? cardKey : String(p.id)}', '${activeColor.replace(/'/g, "\\'")}'); refreshDetailModalView();">${(p.outOfStock || isVariantUnavailable) ? '⚠️ উপলব্ধ নেই' : (inCart ? '✓ কার্টে যুক্ত আছে (সরান)' : '🛒 কার্টে যোগ')}</button>
           <button type="button" class="btn btn-order-highlight" style="flex:1.2; padding:11px;" ${(p.outOfStock || isVariantUnavailable) ? 'disabled' : ''} onclick="directOrderFromDetail(${p.id}, '${activeColor.replace(/'/g, "\\'")}')">⚡ সরাসরি অর্ডার</button>
         </div>
       </div>
@@ -1720,7 +1768,7 @@
     const colorVars = isFashion ? getVariantsForColor(linked || p, activeColor) : [], vIdx = Number(selectedVariantIndexMap[cardKey] ?? 0), safeIdx = vIdx >= 0 && vIdx < colorVars.length ? vIdx : 0, activeVariant = colorVars[safeIdx] || null;
     const idx = imgIndexMap[cardKey] || 0, imgs = (p.images && p.images.length) ? p.images : [FALLBACK_LOGO];
     const currentImgSrc = (activeVariant ? (activeVariant.image || linked?.colorImages?.[activeColor]) : (linked?.colorImages?.[activeColor] || null)) || imgs[idx % imgs.length];
-    const slabs = isFashion ? [] : getProductSlabs(p), st = getCardState(p, cardKey), useFirstSlabPrice = !isFashion && shouldShowFirstSlabAsMainPrice(p) && slabs.length > 0;
+    const slabs = isFashion ? [] : getProductSlabs(p), st = getCardState(p, isFashion ? cardKey : String(p.id)), useFirstSlabPrice = !isFashion && shouldShowFirstSlabAsMainPrice(p) && slabs.length > 0;
     const displayPrice = activeVariant ? Number(activeVariant.price || p.offerPrice) : (useFirstSlabPrice ? Number(slabs[0].price) : Number(p.offerPrice));
     const displayMrp = activeVariant ? Number(activeVariant.mrp || p.price || displayPrice) : (useFirstSlabPrice ? Number(slabs[0].regularPrice || p.price || displayPrice) : Number(p.price || displayPrice));
     const discountPct = (s.features?.showDiscountBadge !== false && displayMrp > displayPrice) ? Math.round(((displayMrp - displayPrice) / displayMrp) * 100) : 0;
@@ -1756,7 +1804,7 @@
           </div>
           ${!isFashion && s.features?.showRateChart !== false && slabs.length ? `<div class="primary-slab-row"><button type="button" class="slab-touch-btn ${st.slabLabel === slabs[0].label ? 'selected' : ''}" onclick="touchSlab(${p.id}, 0)">${formatSlabButtonText(slabs[0])}</button>${slabs.length > 1 ? `<button type="button" class="more-details-btn" onclick="expandedDetailsMap['${cardKey}']=!expandedDetailsMap['${cardKey}']; renderProducts(); refreshDetailModalView();">+${slabs.length - 1} স্ল্যাব</button>` : ''}</div>${detailsOpen && slabs.length > 1 ? `<div class="extra-slabs-drawer">${slabs.slice(1).map((sl, rIdx) => `<button type="button" class="slab-touch-btn ${st.slabLabel === sl.label ? 'selected' : ''}" onclick="touchSlab(${p.id}, ${rIdx + 1})">${formatSlabButtonText(sl)}</button>`).join("")}</div>` : ''}` : ''}
           ${!isFashion ? `<div class="custom-qty-unit-row"><input type="number" id="qty_${p.id}" value="${st.qty}" min="0.01" step="any" oninput="onCustomQtyOrUnitChange(${p.id})"><select id="unit_${p.id}" onchange="onCustomQtyOrUnitChange(${p.id})">${allowedUnits.map(u => `<option value="${u}" ${u === st.unit ? 'selected' : ''}>${u}</option>`).join("")}</select></div><div class="card-plain-line"><span>${st.qty}${st.unit.includes('কিলোগ্রাম') ? 'kg' : (st.unit.includes('গ্রাম') ? 'g' : ' ' + st.unit.split('/')[0].trim())}= <strong>${st.price} টাকা</strong></span></div>` : ''}
-          <button type="button" class="btn-card-cart ${inCart ? 'in-cart' : ''}" ${isUnavailable ? 'disabled' : ''} onclick="toggleProductCart(${p.id}, false, '${cardKey}', '${activeColor.replace(/'/g, "\\'")}')">${isUnavailable ? '⚠️ উপলব্ধ নেই' : (inCart ? '✓ কার্টে যুক্ত আছে (সরান)' : '+ 🛒 কার্টে যোগ করুন')}</button>
+          <button type="button" class="btn-card-cart ${inCart ? 'in-cart' : ''}" ${isUnavailable ? 'disabled' : ''} onclick="toggleProductCart(${p.id}, false, '${isFashion ? cardKey : String(p.id)}', '${activeColor.replace(/'/g, "\\'")}')">${isUnavailable ? '⚠️ উপলব্ধ নেই' : (inCart ? '✓ কার্টে যুক্ত আছে (সরান)' : '+ 🛒 কার্টে যোগ করুন')}</button>
         </div>
       </div>`;
   }
@@ -1806,12 +1854,12 @@
       return;
     }
     const p = getProductWithLinkedVariants(prodId); if (!p || p.outOfStock || p.hiddenLongTerm) return;
-    const isFashion = isFashionDepartmentProduct(p), key = cardKey || String(prodId);
+    const isFashion = isFashionDepartmentProduct(p), key = isFashion ? (cardKey || String(prodId)) : String(prodId);
     const activeColor = colorName || window.selectedColorByCardKey[key] || p.variantColor || getUniqueColorsForProduct(p)[0] || "";
     const colorVars = isFashion ? getVariantsForColor(p, activeColor) : [], vIdx = Number(selectedVariantIndexMap[key] ?? 0), v = isFashion && colorVars.length ? (colorVars[vIdx] || colorVars[0]) : null;
     if (v && Number(v.stock || 0) <= 0) return alert("এই সাইজ/রংটি বর্তমানে স্টকে নেই।");
     const st = getCardState(p, key), variantText = v ? [v.size, v.color || activeColor].filter(Boolean).join(", ") : (isFashion ? activeColor : ""), chosenPrice = v ? Number(v.price || p.offerPrice) : st.price;
-    cart.push({ key: `${prodId}_${variantText}_${st.qty}`, prodId, sku: p.sku || "", category: p.category || "", allowCancel: p.allowCancel !== false, name: p.name, unit: isFashion ? "সংখ্যা / Piece" : st.unit, variant: variantText, qty: isFashion ? 1 : st.qty, stepQty: isFashion ? 1 : st.qty, stepPrice: chosenPrice, total: chosenPrice });
+    cart.push({ key: `${prodId}_${variantText}_${st.qty}_${st.unit}`, prodId, sku: p.sku || "", category: p.category || "", allowCancel: p.allowCancel !== false, name: p.name, unit: isFashion ? "সংখ্যা / Piece" : st.unit, variant: variantText, qty: isFashion ? 1 : st.qty, stepQty: isFashion ? 1 : st.qty, stepPrice: chosenPrice, total: chosenPrice });
     updateCartSummaryBar();
     if (!skipRender) { renderProducts(); refreshDetailModalView(); }
   }
